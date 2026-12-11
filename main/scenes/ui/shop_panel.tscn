@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://grwhtgxkvwft"]
+
+[ext_resource type="Script" uid="uid://736hdnmab71s" path="res://scripts/ui/shop_panel.gd" id="1_3b8rw"]
+
+[node name="ShopPanel" type="Control" unique_id=181929918]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3b8rw")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=899180145]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1265182027]
+layout_mode = 2
+
+[node name="Main" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=598466576]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CenterContainer/PanelContainer/Main" unique_id=1887637241]
+layout_mode = 2
+text = "SHOP"
+horizontal_alignment = 1
+
+[node name="CurrencyLabel" type="Label" parent="CenterContainer/PanelContainer/Main" unique_id=548458375]
+layout_mode = 2
+text = "Coins: 0"
+horizontal_alignment = 1
+
+[node name="Offers" type="HBoxContainer" parent="CenterContainer/PanelContainer/Main" unique_id=695032294]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="CenterContainer/PanelContainer/Main" unique_id=1221742102]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="RerollButton" type="Button" parent="CenterContainer/PanelContainer/Main/Buttons" unique_id=999209480]
+layout_mode = 2
+text = "Reroll"
+
+[node name="NextRoundButton" type="Button" parent="CenterContainer/PanelContainer/Main/Buttons" unique_id=1492363257]
+layout_mode = 2
+text = "Next Round"

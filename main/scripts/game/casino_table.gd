@@ -53,6 +53,7 @@ const DEAL_DELAY := 0.06
 @onready var hands_label: Label = $HUD/Main/UI/HandsLabel
 @onready var discards_label: Label = $HUD/Main/UI/DiscardsLabel
 @onready var preview_label: Label = $HUD/Main/UI/PreviewLabel
+@onready var curses_bar: HBoxContainer = $HUD/Main/UI/CursesBar
 
 @onready var play_button: Button = $HUD/Main/UI/Actions/PlayButton
 @onready var discard_button: Button = $HUD/Main/UI/Actions/DiscardButton
@@ -70,6 +71,8 @@ var camera_rest_rotation: Vector3
 
 var camera_tween: Tween
 
+var run_manager: RunManager
+@onready var shop_panel = $HUD/ShopPanel
 
 func _ready() -> void:
 	round_manager = RoundManager.new()
@@ -116,7 +119,19 @@ func _ready() -> void:
 
 func _deal_hand() -> void:
 	is_animating = true
+	_update_curses_bar()
 	_update_button_states()
+
+
+func _update_curses_bar() -> void:
+	for child in curses_bar.get_children():
+		child.queue_free()
+	for curse in round_manager.curse_manager.active_curses:
+		var lbl := Label.new()
+		lbl.text = "[%s]" % curse.title
+		lbl.tooltip_text = curse.description
+		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
+		curses_bar.add_child(lbl)
 
 	var hand := round_manager.deck.hand
 	var count := hand.size()
@@ -268,7 +283,19 @@ func _on_play_pressed() -> void:
 		return
 
 	is_animating = true
+	_update_curses_bar()
 	_update_button_states()
+
+
+func _update_curses_bar() -> void:
+	for child in curses_bar.get_children():
+		child.queue_free()
+	for curse in round_manager.curse_manager.active_curses:
+		var lbl := Label.new()
+		lbl.text = "[%s]" % curse.title
+		lbl.tooltip_text = curse.description
+		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
+		curses_bar.add_child(lbl)
 
 	var played_cards := round_manager.selected_cards.duplicate()
 
@@ -379,7 +406,19 @@ func _on_discard_pressed() -> void:
 		return
 
 	is_animating = true
+	_update_curses_bar()
 	_update_button_states()
+
+
+func _update_curses_bar() -> void:
+	for child in curses_bar.get_children():
+		child.queue_free()
+	for curse in round_manager.curse_manager.active_curses:
+		var lbl := Label.new()
+		lbl.text = "[%s]" % curse.title
+		lbl.tooltip_text = curse.description
+		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
+		curses_bar.add_child(lbl)
 
 	var discarded_cards := round_manager.selected_cards.duplicate()
 
@@ -508,7 +547,19 @@ func _update_hud() -> void:
 		_:
 			_update_preview()
 
+	_update_curses_bar()
 	_update_button_states()
+
+
+func _update_curses_bar() -> void:
+	for child in curses_bar.get_children():
+		child.queue_free()
+	for curse in round_manager.curse_manager.active_curses:
+		var lbl := Label.new()
+		lbl.text = "[%s]" % curse.title
+		lbl.tooltip_text = curse.description
+		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
+		curses_bar.add_child(lbl)
 
 
 func _update_preview() -> void:
@@ -525,8 +576,8 @@ func _update_preview() -> void:
 
 	preview_label.text = "%s | Chips: %d | Mult: x%d" % [
 		hand_name,
-		result["base_chips"],
-		result["base_mult"],
+		result.get("chips", result["base_chips"]),
+		result.get("mult", result["base_mult"]),
 	]
 
 

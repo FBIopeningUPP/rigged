@@ -28,7 +28,7 @@ func add_curse(curse:CurseData) -> void:
 func remove_curse(curse: CurseData) -> void:
 	curse_manager.remove_curse(curse)
 
-func start_round() -> void:
+func start_round(target: int = STARTING_TARGET, curses: Array[CurseData] = []) -> void:
 	score = 0
 	target_score = STARTING_TARGET
 	hands_left = STARTING_HANDS
@@ -42,10 +42,13 @@ func start_round() -> void:
 	if deck == null:
 		deck = DeckManager.new()
 	
+	curse_manager.clear_curses()
+	for curse in curses:
+		curse_manager.add_curse(curse)
 	deck.build_standard_deck()
 	deck.draw_cards(STARTING_HAND_SIZE)
 	curse_manager.on_round_start(self)
-
+	
 func toggle_card_selection(card: CardData) -> bool:
 	if round_state != "playing":
 		return false

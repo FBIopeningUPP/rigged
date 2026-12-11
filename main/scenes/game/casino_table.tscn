@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dg0p64e026phu" path="res://scripts/game/casino_table.gd" id="1_casino_table"]
 [ext_resource type="PackedScene" path="res://scenes/game/chip_stack_3d.tscn" id="2_chip_stack"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_panel.tscn" id="3_shop_panel"]
 
 [sub_resource type="Environment" id="Environment_1"]
 
@@ -105,6 +106,10 @@ text = "Discards: 3"
 layout_mode = 2
 text = "Select cards to play"
 
+[node name="CursesBar" type="HBoxContainer" parent="HUD/Main/UI"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
 [node name="Actions" type="HBoxContainer" parent="HUD/Main/UI" unique_id=146106807]
 layout_mode = 2
 theme_override_constants/separation = 10
@@ -120,3 +125,6 @@ text = "Discard"
 [node name="RestartButton" type="Button" parent="HUD/Main/UI/Actions" unique_id=1968964000]
 layout_mode = 2
 text = "Restart"
+
+[node name="ShopPanel" parent="HUD" instance=ExtResource("3_shop_panel")]
+visible = false
