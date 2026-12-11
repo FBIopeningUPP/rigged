@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://cnbgutnqqtdho"]
+
+[ext_resource type="Script" uid="uid://djb1gjv230b0c" path="res://scripts/card/card_3d.gd" id="1_xgpja"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_card"]
+albedo_color = Color(0.96, 0.95, 0.92, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_iou73"]
+material = SubResource("StandardMaterial3D_card")
+size = Vector3(0.72, 0.04, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sv15i"]
+size = Vector3(0.72, 0.06, 1)
+
+[node name="Card3D" type="Node3D" unique_id=1341150763]
+script = ExtResource("1_xgpja")
+
+[node name="CardMesh" type="MeshInstance3D" parent="." unique_id=854097214]
+mesh = SubResource("BoxMesh_iou73")
+
+[node name="FaceText" type="Label3D" parent="." unique_id=473456939]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.022, 0)
+modulate = Color(0.12, 0.12, 0.15, 1)
+text = "A
+♠"
+font_size = 48
+outline_size = 4
+
+[node name="Hitbox" type="Area3D" parent="." unique_id=510962946]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=2048696311]
+shape = SubResource("BoxShape3D_sv15i")

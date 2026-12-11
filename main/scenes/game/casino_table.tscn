@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://dmoxjokmc1s3f"]
+
+[ext_resource type="Script" uid="uid://dg0p64e026phu" path="res://scripts/game/casino_table.gd" id="1_casino_table"]
+
+[sub_resource type="Environment" id="Environment_1"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_table"]
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_table"]
+material = SubResource("StandardMaterial3D_table")
+top_radius = 7.0
+bottom_radius = 7.0
+height = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_felt"]
+albedo_color = Color(0.06, 0.25, 0.12, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_felt"]
+material = SubResource("StandardMaterial3D_felt")
+top_radius = 6.85
+bottom_radius = 6.85
+height = 0.03
+
+[node name="CasinoTable" type="Node3D" unique_id=1464198460]
+script = ExtResource("1_casino_table")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1261737877]
+transform = Transform3D(1, 0, 0, 0, 0.7880107, 0.6156615, 0, -0.6156615, 0.7880107, 0, 9, 10)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=445077210]
+transform = Transform3D(0.90630776, 0.34618863, -0.24240388, 0, 0.57357645, 0.81915206, 0.42261827, -0.7424039, 0.51983684, 0, 0, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=616348193]
+environment = SubResource("Environment_1")
+
+[node name="TableBase" type="MeshInstance3D" parent="." unique_id=161154286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("CylinderMesh_table")
+
+[node name="Felt" type="MeshInstance3D" parent="." unique_id=1451854146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+mesh = SubResource("CylinderMesh_felt")
+
+[node name="HandAnchor" type="Marker3D" parent="." unique_id=863715568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 2.2)
+
+[node name="Cards" type="Node3D" parent="." unique_id=1144040013]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1843949470]
+
+[node name="Main" type="Control" parent="HUD" unique_id=135811990]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="UI" type="VBoxContainer" parent="HUD/Main" unique_id=1305339197]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 260.0
+offset_bottom = 300.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUD/Main/UI" unique_id=432065433]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "RIGGED"
+
+[node name="ScoreLabel" type="Label" parent="HUD/Main/UI" unique_id=1063944890]
+layout_mode = 2
+text = "Score: 0"
+
+[node name="TargetLabel" type="Label" parent="HUD/Main/UI" unique_id=2049791354]
+layout_mode = 2
+text = "Target: 300"
+
+[node name="HandsLabel" type="Label" parent="HUD/Main/UI" unique_id=2021541107]
+layout_mode = 2
+text = "Hands: 4"
+
+[node name="DiscardsLabel" type="Label" parent="HUD/Main/UI" unique_id=2081385561]
+layout_mode = 2
+text = "Discards: 3"
+
+[node name="PreviewLabel" type="Label" parent="HUD/Main/UI" unique_id=1615223645]
+layout_mode = 2
+text = "Select cards to play"
+
+[node name="Actions" type="HBoxContainer" parent="HUD/Main/UI" unique_id=146106807]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PlayButton" type="Button" parent="HUD/Main/UI/Actions" unique_id=1962627941]
+layout_mode = 2
+text = "Play Hand"
+
+[node name="DiscardButton" type="Button" parent="HUD/Main/UI/Actions" unique_id=1393430443]
+layout_mode = 2
+text = "Discard"
+
+[node name="RestartButton" type="Button" parent="HUD/Main/UI/Actions" unique_id=1968964000]
+layout_mode = 2
+text = "Restart"
