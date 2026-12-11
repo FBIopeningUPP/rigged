@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://dt8f2baq5j8x6"]
+
+[ext_resource type="Script" uid="uid://dctrrdk4xcfpe" path="res://scripts/graybox/graybox_round.gd" id="1_kty8g"]
+
+[node name="GrayboxRound" type="Control" unique_id=949597459]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_kty8g")
+
+[node name="Main" type="VBoxContainer" parent="." unique_id=756890248]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+
+[node name="Title" type="Label" parent="Main" unique_id=1541335819]
+layout_mode = 2
+text = "RIGGED"
+
+[node name="ScoreLabel" type="Label" parent="Main" unique_id=1701310548]
+layout_mode = 2
+text = "Score: 0"
+
+[node name="TargetLabel" type="Label" parent="Main" unique_id=1762175424]
+layout_mode = 2
+text = "Target: 300"
+
+[node name="HandsLabel" type="Label" parent="Main" unique_id=92372673]
+layout_mode = 2
+text = "Hands: 4"
+
+[node name="DiscardsLabel" type="Label" parent="Main" unique_id=870960016]
+layout_mode = 2
+text = "Discards: 3"
+
+[node name="PreviewLabel" type="Label" parent="Main" unique_id=1006082756]
+layout_mode = 2
+text = "Select cards to play"
+
+[node name="HandCards" type="HBoxContainer" parent="Main" unique_id=1176690033]
+layout_mode = 2
+alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Main" unique_id=213683718]
+layout_mode = 2
+alignment = 1
+
+[node name="PlayButton" type="Button" parent="Main/Actions" unique_id=954168995]
+layout_mode = 2
+text = "Play Hand"
+
+[node name="DiscardButton" type="Button" parent="Main/Actions" unique_id=1534831522]
+layout_mode = 2
+text = "Discard"
+
+[node name="RestartButton" type="Button" parent="Main/Actions" unique_id=58958517]
+layout_mode = 2
+text = "Restart"
