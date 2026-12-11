@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dmoxjokmc1s3f"]
 
 [ext_resource type="Script" uid="uid://dg0p64e026phu" path="res://scripts/game/casino_table.gd" id="1_casino_table"]
+[ext_resource type="PackedScene" path="res://scenes/game/chip_stack_3d.tscn" id="2_chip_stack"]
 
 [sub_resource type="Environment" id="Environment_1"]
 
@@ -46,9 +47,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
 mesh = SubResource("CylinderMesh_felt")
 
 [node name="HandAnchor" type="Marker3D" parent="." unique_id=863715568]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 2.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 2.2)
+
+[node name="DeckAnchor" type="Marker3D" parent="." unique_id=260619099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+
+[node name="PlayZone" type="Marker3D" parent="." unique_id=209511369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -1.2)
 
 [node name="Cards" type="Node3D" parent="." unique_id=1144040013]
+
+[node name="ChipStack3D" parent="." unique_id=5532800 instance=ExtResource("2_chip_stack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.08, -1.2)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1843949470]
 

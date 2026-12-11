@@ -8,12 +8,25 @@ const STARTING_DISCARDS := 3
 const STARTING_TARGET := 300
 
 var deck: DeckManager
+var curse_manager: CurseManager
 var score: int = 0
 var target_score: int = STARTING_TARGET
 var hands_left: int = STARTING_HANDS
 var discards_left: int = STARTING_DISCARDS
 var selected_cards: Array[CardData] = []
 var round_state: String = "playing"
+var last_hand_type: int = HandType.Type.INVALID
+var consecutive_count: int = 0
+
+func _ready() -> void:
+	curse_manager = CurseManager.new()
+	add_child(curse_manager)
+
+func add_curse(curse:CurseData) -> void:
+	curse_manager.add_curse(curse)
+
+func remove_curse(curse: CurseData) -> void:
+	curse_manager.remove_curse(curse)
 
 func start_round() -> void:
 	score = 0
@@ -23,11 +36,15 @@ func start_round() -> void:
 	selected_cards.clear()
 	round_state = "playing"
 	
+	last_hand_type = HandType.Type.INVALID
+	consecutive_count = 0
+	
 	if deck == null:
 		deck = DeckManager.new()
 	
 	deck.build_standard_deck()
 	deck.draw_cards(STARTING_HAND_SIZE)
+	curse_manager.on_round_start(self)
 
 func toggle_card_selection(card: CardData) -> bool:
 	if round_state != "playing":
@@ -44,41 +61,75 @@ func toggle_card_selection(card: CardData) -> bool:
 
 func get_hand_preview() -> Dictionary:
 	if selected_cards.is_empty():
-		return {
-			"valid": false,
-			"type": HandType.Type.INVALID,
-			"base_chips": 0,
-			"base_mult": 0,
-			"scoring_cards": []
-		}
-	return HandEvaluator.evaluate(selected_cards)
+		return _invalid_hand_result()
+	return _calculate_hand_result(selected_cards)
+
+func _calculate_hand_result(cards: Array[CardData]) -> Dictionary:
+	var result := HandEvaluator.evaluate(cards)
+	if not result["valid"]:
+		return result
+	var hand_type: int = result["type"]
+	var next_streak := 0
+	if hand_type == last_hand_type:
+		next_streak = consecutive_count + 1
+	var scoring_cards: Array = result["scoring_cards"]
+	var lowest_card: CardData = null
+	for card in scoring_cards:
+		if lowest_card == null or card.rank < lowest_card.rank:
+			lowest_card = card
+	var context := {
+		"chips": int(result["base_chips"]),
+		"mult": int(result["base_mult"]),
+		"hand_type": hand_type,
+		"last_hand_type": last_hand_type,
+		"consecutive_count": next_streak,
+		"lowest_card": lowest_card,
+		"card_chips": 0,
+		"hands_left": hands_left,
+		"discards_left": discards_left,
+	}
+	curse_manager.on_hand_evaluated(result, context)
+	for card in scoring_cards:
+		context["card_chips"] = card.get_base_chips()
+		curse_manager.on_card_scored(card, context)
+		context["chips"] = (
+			int(context["chips"])
+			+ int(context["card_chips"])
+		)
+	curse_manager.on_final_score(context)
+	result["base_chips"] = int(context["chips"])
+	result["base_mult"] = int(context["mult"])
+	result["hand_score"] = (
+		int(context["chips"]) * int(context["mult"])
+	)
+	result["context"] = context
+	return result
 
 func play_hand() -> Dictionary:
 	if round_state != "playing":
 		return {}
 	if selected_cards.is_empty() or hands_left <= 0:
 		return {}
-	var result := HandEvaluator.evaluate(selected_cards)
+	var result := _calculate_hand_result(selected_cards)
 	if not result["valid"]:
 		return {}
-	var hand_score: int = result["base_chips"]
-	for card in result["scoring_cards"]:
-		hand_score += card.get_base_chips()
-	
-	hand_score *= result["base_mult"]
+	var played_type: int = result["type"]
+	if played_type == last_hand_type:
+		consecutive_count += 1
+	else:
+		consecutive_count = 0
+	last_hand_type = played_type
+	var hand_score: int = result["hand_score"]
 	score += hand_score
 	hands_left -= 1
-	
 	var played_cards := selected_cards.duplicate()
 	selected_cards.clear()
-	
 	deck.discard_cards(played_cards)
+	
 	_draw_to_hand_size()
 	_check_round_end()
 	
-	result["hand_score"] = hand_score
 	result["total_score"] = score
-	
 	return result
 
 func discard_selected() -> bool:
@@ -106,3 +157,12 @@ func _check_round_end() -> void:
 		round_state = "won"
 	elif hands_left <= 0:
 		round_state = "lost"
+
+func _invalid_hand_result() -> Dictionary:
+	return {
+		"valid": false,
+		"type": HandType.Type.INVALID,
+		"base_chips": 0,
+		"base_mult": 0,
+		"scoring_cards": [],
+	}

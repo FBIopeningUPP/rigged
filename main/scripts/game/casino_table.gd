@@ -1,4 +1,25 @@
+
 extends Node3D
+
+const CURSE_DOUBLE_OR_NOTHING = preload(
+	"res://scripts/curses/impl/curse_double_or_nothing.gd"
+)
+
+const CURSE_NUMBER_CRUNCH = preload(
+	"res://scripts/curses/impl/curse_number_crunch.gd"
+)
+
+const CURSE_ANTI_ROYALTY = preload(
+	"res://scripts/curses/impl/curse_anti_royalty.gd"
+)
+
+const CURSE_ECHO_HAND = preload(
+	"res://scripts/curses/impl/curse_echo_hand.gd"
+)
+
+const CURSE_UPSIDE_DOWN = preload(
+	"res://scripts/curses/impl/curse_upside_down.gd"
+)
 
 const CARD_SCENE := preload("res://scenes/card/card_3d.tscn")
 
@@ -14,8 +35,18 @@ const HAND_NAMES := {
 	HandType.Type.STRAIGHT_FLUSH: "Straight Flush",
 }
 
+const CARD_SPACING := 1.0
+const CARD_FAN_ANGLE := 3.0
+const DEAL_DELAY := 0.06
+
+@onready var camera: Camera3D = $Camera3D
+
 @onready var hand_anchor: Marker3D = $HandAnchor
+@onready var deck_anchor: Marker3D = $DeckAnchor
+@onready var play_zone: Marker3D = $PlayZone
+
 @onready var cards_container: Node3D = $Cards
+@onready var chip_stack: ChipStack3D = $ChipStack3D
 
 @onready var score_label: Label = $HUD/Main/UI/ScoreLabel
 @onready var target_label: Label = $HUD/Main/UI/TargetLabel
@@ -27,101 +58,493 @@ const HAND_NAMES := {
 @onready var discard_button: Button = $HUD/Main/UI/Actions/DiscardButton
 @onready var restart_button: Button = $HUD/Main/UI/Actions/RestartButton
 
+
 var round_manager: RoundManager
+
+var card_nodes: Dictionary = {}
+
+var is_animating: bool = false
+
+var camera_rest_position: Vector3
+var camera_rest_rotation: Vector3
+
+var camera_tween: Tween
 
 
 func _ready() -> void:
 	round_manager = RoundManager.new()
 	add_child(round_manager)
 
+	camera_rest_position = camera.position
+	camera_rest_rotation = camera.rotation
+
 	play_button.pressed.connect(_on_play_pressed)
 	discard_button.pressed.connect(_on_discard_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
+	
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_double_or_nothing.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_number_crunch.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_anti_royalty.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_echo_hand.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_upside_down.gd").new())
+
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_blood_money.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_spadework.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_diamond_edge.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_clubbing.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_even_steven.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_oddball.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_ace_in_the_hole.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_royal_tax.gd").new())
+
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_pair_pressure.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_threes_a_crowd.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_straight_shooter.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_flush_rush.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_high_roller.gd").new())
+
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_last_stand.gd").new())
+	round_manager.add_curse(load("res://scripts/curses/impl/curse_hoarder.gd").new())
 
 	round_manager.start_round()
-	_refresh_all()
 
+	chip_stack.update_score(round_manager.score)
 
-func _refresh_all() -> void:
-	_refresh_cards()
-	_refresh_hud()
+	_update_hud()
 
+	await _deal_hand()
 
-func _refresh_cards() -> void:
-	for child in cards_container.get_children():
-		cards_container.remove_child(child)
-		child.queue_free()
+func _deal_hand() -> void:
+	is_animating = true
+	_update_button_states()
 
 	var hand := round_manager.deck.hand
 	var count := hand.size()
 
+	var last_tween: Tween
+
 	for i in range(count):
+		var data: CardData = hand[i]
+
+		if card_nodes.has(data):
+			continue
+
 		var card: Card3D = CARD_SCENE.instantiate()
+		cards_container.add_child(card)
+
+		card.set_card(data)
+
+		var deck_position := cards_container.to_local(
+			deck_anchor.global_position
+		)
+
 		var offset := float(i) - float(count - 1) / 2.0
 
-		card.position = hand_anchor.position + Vector3(offset * 1.0, 0.0, abs(offset) * 0.06)
-		card.rotation_degrees.y = -offset * 3.0
+		var target_position := cards_container.to_local(
+			hand_anchor.global_position
+		)
 
-		cards_container.add_child(card)
-		card.set_card(hand[i])
-		card.set_selected(round_manager.selected_cards.has(hand[i]))
+		target_position += Vector3(
+			offset * CARD_SPACING,
+			0.0,
+			abs(offset) * 0.06
+		)
+
+		var target_rotation := Vector3(
+			0.0,
+			deg_to_rad(-offset * CARD_FAN_ANGLE),
+			0.0
+		)
+
+		card.position = deck_position
+		card.rotation = target_rotation
+
+		card.set_home_transform(
+			target_position,
+			target_rotation
+		)
+
+		card.set_face_up_immediate(false)
+
 		card.clicked.connect(_on_card_clicked)
 
+		card_nodes[data] = card
 
-func _refresh_hud() -> void:
+		last_tween = card.animate_to(
+			target_position,
+			target_rotation,
+			0.35
+		)
+
+		card.flip(true, 0.3)
+
+		await get_tree().create_timer(DEAL_DELAY).timeout
+
+	if last_tween:
+		await last_tween.finished
+
+	is_animating = false
+
+	_update_hud()
+
+
+func _sync_hand() -> void:
+	var current_hand := round_manager.deck.hand
+
+	for data in card_nodes.keys():
+		if not current_hand.has(data):
+			var old_card: Card3D = card_nodes[data]
+			card_nodes.erase(data)
+			old_card.queue_free()
+
+	var count := current_hand.size()
+
+	for i in range(count):
+		var data: CardData = current_hand[i]
+
+		if not card_nodes.has(data):
+			continue
+
+		var card: Card3D = card_nodes[data]
+
+		var offset := float(i) - float(count - 1) / 2.0
+
+		var target_position := cards_container.to_local(
+			hand_anchor.global_position
+		)
+
+		target_position += Vector3(
+			offset * CARD_SPACING,
+			0.0,
+			abs(offset) * 0.06
+		)
+
+		var target_rotation := Vector3(
+			0.0,
+			deg_to_rad(-offset * CARD_FAN_ANGLE),
+			0.0
+		)
+
+		card.set_home_transform(
+			target_position,
+			target_rotation
+		)
+
+		var selected := round_manager.selected_cards.has(data)
+
+		card.set_selected(selected)
+
+		if not selected:
+			card.animate_to(
+				target_position,
+				target_rotation,
+				0.3
+			)
+
+
+func _on_card_clicked(card: Card3D) -> void:
+	if is_animating:
+		return
+
+	if round_manager.round_state != "playing":
+		return
+
+	round_manager.toggle_card_selection(card.card_data)
+
+	_sync_hand()
+	_update_hud()
+
+
+func _on_play_pressed() -> void:
+	if is_animating:
+		return
+
+	if round_manager.selected_cards.is_empty():
+		return
+
+	var preview := round_manager.get_hand_preview()
+
+	if not preview.get("valid", false):
+		return
+
+	is_animating = true
+	_update_button_states()
+
+	var played_cards := round_manager.selected_cards.duplicate()
+
+	var scoring_cards: Array = preview["scoring_cards"]
+
+	var movement_tweens: Array[Tween] = []
+
+
+	for i in range(played_cards.size()):
+		var data: CardData = played_cards[i]
+
+		if not card_nodes.has(data):
+			continue
+
+		var card: Card3D = card_nodes[data]
+
+		var target_position := cards_container.to_local(
+			play_zone.global_position
+		)
+
+		target_position += Vector3(
+			(float(i) - float(played_cards.size() - 1) / 2.0) * 1.0,
+			0.0,
+			0.0
+		)
+
+		var target_rotation := Vector3.ZERO
+
+		var tween := card.animate_to(
+			target_position,
+			target_rotation,
+			0.4
+		)
+
+		movement_tweens.append(tween)
+
+
+	_move_camera_to_scoring()
+
+
+	if not movement_tweens.is_empty():
+		await movement_tweens[0].finished
+
+
+	for data in scoring_cards:
+		if card_nodes.has(data):
+			var card: Card3D = card_nodes[data]
+			card.pulse_score()
+
+			await get_tree().create_timer(0.12).timeout
+
+
+	var result := round_manager.play_hand()
+
+	if result.is_empty():
+		is_animating = false
+		_update_hud()
+		return
+
+	print(
+		"Scored %d points. Total: %d"
+		% [result["hand_score"], result["total_score"]]
+	)
+
+	chip_stack.update_score(round_manager.score)
+
+
+	var exit_tweens: Array[Tween] = []
+
+	for data in played_cards:
+		if not card_nodes.has(data):
+			continue
+
+		var card: Card3D = card_nodes[data]
+
+		var exit_position := card.position + Vector3(0.0, 0.5, -3.0)
+		var exit_rotation := card.rotation + Vector3(0.0, 0.0, 0.4)
+
+		var tween := card.animate_to(
+			exit_position,
+			exit_rotation,
+			0.3
+		)
+
+		exit_tweens.append(tween)
+
+	if not exit_tweens.is_empty():
+		await exit_tweens[0].finished
+
+
+	_sync_hand()
+
+
+	await _return_camera()
+
+
+	await _deal_hand()
+
+	_update_hud()
+
+
+
+func _on_discard_pressed() -> void:
+	if is_animating:
+		return
+
+	if round_manager.selected_cards.is_empty():
+		return
+
+	is_animating = true
+	_update_button_states()
+
+	var discarded_cards := round_manager.selected_cards.duplicate()
+
+	var discard_tweens: Array[Tween] = []
+
+	for data in discarded_cards:
+		if not card_nodes.has(data):
+			continue
+
+		var card: Card3D = card_nodes[data]
+
+		var target_position := card.position + Vector3(0.0, 0.4, -3.0)
+
+		var tween := card.animate_to(
+			target_position,
+			card.rotation + Vector3(0.0, 0.0, 0.5),
+			0.3
+		)
+
+		discard_tweens.append(tween)
+
+	if not discard_tweens.is_empty():
+		await discard_tweens[0].finished
+
+	round_manager.discard_selected()
+
+	_sync_hand()
+
+	await _deal_hand()
+
+	_update_hud()
+
+
+
+func _on_restart_pressed() -> void:
+	if is_animating:
+		return
+
+	is_animating = true
+
+	for data in card_nodes.keys():
+		var card: Card3D = card_nodes[data]
+		card.queue_free()
+
+	card_nodes.clear()
+
+	round_manager.restart_round()
+
+	chip_stack.update_score(0)
+
+	await _return_camera()
+
+	_update_hud()
+
+	await _deal_hand()
+
+
+
+func _move_camera_to_scoring() -> void:
+	if camera_tween and camera_tween.is_valid():
+		camera_tween.kill()
+
+	camera_tween = create_tween()
+	camera_tween.set_parallel(true)
+	camera_tween.set_trans(Tween.TRANS_CUBIC)
+	camera_tween.set_ease(Tween.EASE_OUT)
+
+	camera_tween.tween_property(
+		camera,
+		"position",
+		camera_rest_position + Vector3(0.0, -1.0, -2.0),
+		0.5
+	)
+
+	camera_tween.tween_property(
+		camera,
+		"rotation",
+		camera_rest_rotation + Vector3(deg_to_rad(-5.0), 0.0, 0.0),
+		0.5
+	)
+
+
+func _return_camera() -> void:
+	if camera_tween and camera_tween.is_valid():
+		camera_tween.kill()
+
+	camera_tween = create_tween()
+	camera_tween.set_parallel(true)
+	camera_tween.set_trans(Tween.TRANS_CUBIC)
+	camera_tween.set_ease(Tween.EASE_OUT)
+
+	camera_tween.tween_property(
+		camera,
+		"position",
+		camera_rest_position,
+		0.4
+	)
+
+	camera_tween.tween_property(
+		camera,
+		"rotation",
+		camera_rest_rotation,
+		0.4
+	)
+
+	await camera_tween.finished
+
+
+
+func _update_hud() -> void:
 	score_label.text = "Score: %d" % round_manager.score
+
 	target_label.text = "Target: %d" % round_manager.target_score
+
 	hands_label.text = "Hands: %d" % round_manager.hands_left
+
 	discards_label.text = "Discards: %d" % round_manager.discards_left
-
-	var playing := round_manager.round_state == "playing"
-	var no_selection := round_manager.selected_cards.is_empty()
-
-	play_button.disabled = not playing or no_selection
-	discard_button.disabled = not playing or no_selection or round_manager.discards_left <= 0
 
 	match round_manager.round_state:
 		"won":
 			preview_label.text = "ROUND WON!"
+
 		"lost":
 			preview_label.text = "ROUND LOST! Press Restart."
+
 		_:
 			_update_preview()
+
+	_update_button_states()
 
 
 func _update_preview() -> void:
 	var result := round_manager.get_hand_preview()
+
 	if not result["valid"]:
 		preview_label.text = "Select cards to play."
 		return
 
+	var hand_name: String = HAND_NAMES.get(
+		result["type"],
+		"Invalid"
+	)
+
 	preview_label.text = "%s | Chips: %d | Mult: x%d" % [
-		HAND_NAMES.get(result["type"], "Invalid"),
+		hand_name,
 		result["base_chips"],
 		result["base_mult"],
 	]
 
 
-func _on_card_clicked(card: Card3D) -> void:
-	if round_manager.round_state != "playing":
-		return
-	round_manager.toggle_card_selection(card.card_data)
-	_refresh_all()
+func _update_button_states() -> void:
+	var playing := round_manager.round_state == "playing"
+	var no_selection := round_manager.selected_cards.is_empty()
 
+	play_button.disabled = (
+		is_animating
+		or not playing
+		or no_selection
+	)
 
-func _on_play_pressed() -> void:
-	var result := round_manager.play_hand()
-	if result.is_empty():
-		return
-	print("Scored %d points. Total: %d" % [result["hand_score"], result["total_score"]])
-	_refresh_all()
+	discard_button.disabled = (
+		is_animating
+		or not playing
+		or no_selection
+		or round_manager.discards_left <= 0
+	)
 
-
-func _on_discard_pressed() -> void:
-	if round_manager.discard_selected():
-		_refresh_all()
-
-
-func _on_restart_pressed() -> void:
-	round_manager.restart_round()
-	_refresh_all()
+	restart_button.disabled = is_animating
