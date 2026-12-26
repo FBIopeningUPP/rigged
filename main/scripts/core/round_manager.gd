@@ -18,6 +18,8 @@ var round_state: String = "playing"
 var last_hand_type: int = HandType.Type.INVALID
 var consecutive_count: int = 0
 var rigged: RiggedManager
+var bonus_chips: int = 0
+var bonus_mult: int = 0
 
 func _ready() -> void:
 	curse_manager = CurseManager.new()
@@ -39,6 +41,8 @@ func start_round(target: int = STARTING_TARGET, curses: Array[CurseData] = []) -
 	
 	last_hand_type = HandType.Type.INVALID
 	consecutive_count = 0
+	bonus_chips = 0
+	bonus_mult = 0
 	
 	if deck == null:
 		deck = DeckManager.new()
@@ -88,8 +92,8 @@ func _calculate_hand_result(cards: Array[CardData]) -> Dictionary:
 		if lowest_card == null or card.rank < lowest_card.rank:
 			lowest_card = card
 	var context := {
-		"chips": int(result["base_chips"]),
-		"mult": int(result["base_mult"]),
+		"chips": int(result["base_chips"]) + bonus_chips,
+		"mult": int(result["base_mult"]) + bonus_mult,
 		"hand_type": hand_type,
 		"last_hand_type": last_hand_type,
 		"consecutive_count": next_streak,
@@ -138,7 +142,7 @@ func play_hand() -> Dictionary:
 	
 	for card in result["scoring_cards"]:
 		if card.edition == CardData.Edition.GLASS and randf() < 0.5:
-			deck.discard_pile.erase(cardw)
+			deck.discard_pile.erase(card)
 	
 	_draw_to_hand_size()
 	_check_round_end()
@@ -149,9 +153,9 @@ func play_hand() -> Dictionary:
 			CardData.Edition.NEON_FOIL:
 				card_chips += 25
 			CardData.Edition.GLASS:
-				mult *= 2
+				result["context"]["mult"] = int(result["context"]["mult"]) * 2
 			CardData.Edition.BURNED:
-				mult += 4
+				result["context"]["mult"] = int(result["context"]["mult"]) + 4
 		card += card_chips
 	
 	result["total_score"] = score

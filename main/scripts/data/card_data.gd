@@ -53,7 +53,7 @@ func get_edition_name() -> String:
 			return "BURNED"
 	return ""
 
-func get_edition_ting() -> Color:
+func get_edition_tint() -> Color:
 	match edition:
 		Edition.NEON_FOIL:
 			return Color(0.4, 0.95, 1)

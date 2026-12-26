@@ -1,8 +1,12 @@
-[gd_scene format=3 uid="uid://dmoxjokmc1s3f"]
+[gd_scene node_paths=PackedStringArray("camera", "table_felt_mesh", "key_light", "world_env") format=3 uid="uid://dmoxjokmc1s3f"]
 
 [ext_resource type="Script" uid="uid://dg0p64e026phu" path="res://scripts/game/casino_table.gd" id="1_casino_table"]
 [ext_resource type="PackedScene" uid="uid://chn8raeqleeag" path="res://scenes/game/chip_stack_3d.tscn" id="2_chip_stack"]
 [ext_resource type="PackedScene" uid="uid://grwhtgxkvwft" path="res://scenes/ui/shop_panel.tscn" id="3_shop_panel"]
+[ext_resource type="PackedScene" uid="uid://biyghcb6dmtrt" path="res://scenes/game/dealer_3d.tscn" id="4_dealer"]
+[ext_resource type="PackedScene" uid="uid://rj1j1e1hgygy" path="res://scenes/game/loaded_dice_3d.tscn" id="5_dice"]
+[ext_resource type="Script" path="res://scripts/game/table_juice.gd" id="6_juice"]
+[ext_resource type="Script" path="res://scripts/game/floor_theme_controller.gd" id="7_floor_theme"]
 
 [sub_resource type="Environment" id="Environment_1"]
 
@@ -26,6 +30,16 @@ height = 0.03
 
 [node name="CasinoTable" type="Node3D" unique_id=1464198460]
 script = ExtResource("1_casino_table")
+
+[node name="TableJuice" type="Node3D" parent="."]
+camera = NodePath("../Camera3D")
+script = ExtResource("6_juice")
+
+[node name="FloorThemeController" type="Node" parent="."]
+script = ExtResource("7_floor_theme")
+table_felt_mesh = NodePath("../Felt")
+key_light = NodePath("../DirectionalLight3D")
+world_env = NodePath("../WorldEnvironment")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1261737877]
 transform = Transform3D(1, 0, 0, 0, 0.7880107, 0.6156615, 0, -0.6156615, 0.7880107, 0, 9, 10)
@@ -60,6 +74,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -1.2)
 
 [node name="ChipStack3D" parent="." unique_id=5532800 instance=ExtResource("2_chip_stack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.08, -1.2)
+
+[node name="Dealer3D" parent="." unique_id=1114261278 instance=ExtResource("4_dealer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, -3.5)
+
+[node name="LoadedDice3D" parent="." unique_id=442916088 instance=ExtResource("5_dice")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1, 0.6)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1843949470]
 
@@ -115,6 +135,16 @@ text = "Select cards to play"
 [node name="CursesBar" type="HBoxContainer" parent="HUD/Main/UI" unique_id=1575711238]
 layout_mode = 2
 theme_override_constants/separation = 8
+
+[node name="SuspicionBar" type="ProgressBar" parent="HUD/Main/UI" unique_id=1875330542]
+layout_mode = 2
+
+[node name="StashButton" type="Button" parent="HUD/Main/UI" unique_id=262760345]
+layout_mode = 2
+text = "Stash to Sleeve"
+
+[node name="SleeveContainer" type="HBoxContainer" parent="HUD/Main/UI" unique_id=754434]
+layout_mode = 2
 
 [node name="Actions" type="HBoxContainer" parent="HUD/Main/UI" unique_id=146106807]
 layout_mode = 2

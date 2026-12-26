@@ -9,6 +9,8 @@ const OFFER_COUNT := 3
 @onready var offers_container: HBoxContainer = $CenterContainer/PanelContainer/Main/Offers
 @onready var reroll_button: Button = $CenterContainer/PanelContainer/Main/Buttons/RerollButton
 @onready var next_round_button: Button = $CenterContainer/PanelContainer/Main/Buttons/NextRoundButton
+@onready var loan_button: Button = $CenterContainer/PanelContainer/Main/Buttons/LoanButton
+@onready var repay_button: Button = $CenterContainer/PanelContainer/Main/Buttons/RepayButton
 
 var run_manager: RunManager
 var current_offers: Array[CurseData] = []
@@ -17,6 +19,8 @@ var transitioning: bool = false
 func _ready() -> void:
 	reroll_button.pressed.connect(_on_reroll_pressed)
 	next_round_button.pressed.connect(_on_next_round_pressed)
+	loan_button.pressed.connect(_on_loan_pressed)
+	repay_button.pressed.connect(_on_repay_pressed)
 
 func setup(manager: RunManager) -> void:
 	run_manager = manager
@@ -51,6 +55,8 @@ func refresh_shop() -> void:
 		_create_offer_card(available[i])
 	reroll_button.disabled = run_manager.currency < REROLL_COST or available.is_empty()
 	next_round_button.text = "Next Round" if run_manager.can_continue() else "Finish Run"
+	loan_button.disabled = run_manager.debt == null or run_manager.debt.has_debt()
+	repay_button.disabled = run_manager.debt == null or not run_manager.debt.has_debt() or run_manager.currency < run_manager.debt.amount_owed
 
 func _create_offer_card(curse: CurseData) -> void:
 	var card := PanelContainer.new()
@@ -88,6 +94,20 @@ func _on_reroll_pressed() -> void:
 		return
 	
 	run_manager.currency -= REROLL_COST
+	refresh_shop()
+
+func _on_loan_pressed() -> void:
+	if transitioning or run_manager == null or run_manager.debt == null:
+		return
+	run_manager.currency += run_manager.debt.take_loan(run_manager.current_round)
+	refresh_shop()
+
+func _on_repay_pressed() -> void:
+	if transitioning or run_manager == null or run_manager.debt == null:
+		return
+	var remaining := run_manager.debt.repay_debt(run_manager.currency)
+	if remaining >= 0:
+		run_manager.currency = remaining
 	refresh_shop()
 
 func _on_next_round_pressed() -> void:

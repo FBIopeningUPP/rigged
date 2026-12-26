@@ -20,6 +20,11 @@ var active_boss: BossData
 var round_reward_paid: bool = false
 var run_won: bool = false
 var run_lost: bool = false
+var debt: DebtManager
+
+func _ready() -> void:
+	debt = DebtManager.new()
+	add_child(debt)
 
 
 func start_run() -> void:
@@ -31,6 +36,8 @@ func start_run() -> void:
 	round_reward_paid = false
 	run_won = false
 	run_lost = false
+	if debt != null:
+		debt.reset_run()
 
 
 func get_target_score() -> int:

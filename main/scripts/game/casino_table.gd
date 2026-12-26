@@ -63,8 +63,12 @@ const DEAL_DELAY := 0.06
 @onready var end_state_label: Label = $HUD/Main/UI/EndStateLabel
 
 @onready var suspicion_bar: ProgressBar = $HUD/Main/UI/SuspicionBar
-@onready var stash_button: Button = $Hud/Main/UI/StashButton
-@onready var sleeve_container: HBoxContainer = $Hud/Main/UI/SleeveContainer
+@onready var stash_button: Button = $HUD/Main/UI/StashButton
+@onready var sleeve_container: HBoxContainer = $HUD/Main/UI/SleeveContainer
+@onready var dealer: Dealer3D = $Dealer3D
+@onready var loaded_dice: LoadedDice3D = $LoadedDice3D
+@onready var juice: TableJuice = $TableJuice
+@onready var floor_theme: FloorThemeController = $FloorThemeController
 
 var round_manager: RoundManager
 
@@ -88,11 +92,19 @@ func _ready() -> void:
 	round_manager = RoundManager.new()
 	add_child(round_manager)
 	round_manager.start_round(run_manager.get_target_score(), run_manager.owned_curses)
+	_check_boss_debt()
+	loaded_dice.reset_round()
+	floor_theme.apply_for_round(run_manager.current_round)
+	loaded_dice.rolled.connect(_on_dice_rolled)
 	
 	stash_button.pressed.connect(_on_stash_pressed)
 	round_manager.rigged.suspicion_changed.connect(func(val: int) -> void: suspicion_bar.value = val)
+	round_manager.rigged.suspicion_changed.connect(dealer.set_suspicion)
 	round_manager.rigged.sleeve_updated.connect(_refresh_sleeve_ui)
 	round_manager.rigged.caught_cheating.connect(func(msg: String) -> void: preview_label.text = msg)
+	round_manager.rigged.caught_cheating.connect(func(_msg: String) -> void: dealer.react_slam())
+	round_manager.rigged.caught_cheating.connect(func(_msg: String) -> void: juice.shake(0.32))
+	round_manager.rigged.caught_cheating.connect(func(_msg: String) -> void: juice.burst_at(dealer.global_position, Color(1.0, 0.1, 0.15), 40))
 	
 	camera_rest_position = camera.position
 	camera_rest_rotation = camera.rotation
@@ -324,6 +336,8 @@ func _on_play_pressed() -> void:
 		% [result["hand_score"], result["total_score"]]
 	)
 
+	juice.celebrate_hand(play_zone.global_position, result["hand_score"])
+
 	chip_stack.update_score(round_manager.score)
 
 
@@ -418,6 +432,8 @@ func _on_restart_pressed() -> void:
 	card_nodes.clear()
 
 	round_manager.restart_round()
+	loaded_dice.reset_round()
+	floor_theme.apply_for_round(run_manager.current_round)
 
 	chip_stack.update_score(0)
 
@@ -443,11 +459,27 @@ func _on_shop_next_round() -> void:
 		run_manager.get_target_score(),
 		run_manager.owned_curses
 	)
+	_check_boss_debt()
+	loaded_dice.reset_round()
+	floor_theme.apply_for_round(run_manager.current_round)
 	chip_stack.update_score(0)
 	_update_hud()
 	await _deal_hand()
 
 
+
+func _check_boss_debt() -> void:
+	if run_manager.active_boss == null or run_manager.debt == null:
+		return
+	if run_manager.debt.check_boss_deadline(run_manager.current_round):
+		round_manager.hands_left = maxi(0, round_manager.hands_left - 1)
+		dealer.react_slam()
+
+func _on_dice_rolled(result_text: String, bonus_chips: int, bonus_mult: int, suspicion_delta: int) -> void:
+	preview_label.text = result_text
+	round_manager.bonus_chips += bonus_chips
+	round_manager.bonus_mult += bonus_mult
+	round_manager.rigged._add_suspicion(suspicion_delta)
 
 func _move_camera_to_scoring() -> void:
 	if camera_tween and camera_tween.is_valid():
@@ -576,9 +608,10 @@ func _on_stash_pressed() -> void:
 	if is_animating:
 		return
 	if round_manager.stash_selected_to_sleeve():
-		_refresh_all()
+		_sync_hand()
+		_update_hud()
 
-func _refresh_sleeve_id(sleeve_cards: Array[CardData]) -> void:
+func _refresh_sleeve_ui(sleeve_cards: Array[CardData]) -> void:
 	for child in sleeve_container.get_children():
 		child.queue_free()
 	for i in range(sleeve_cards.size()):
@@ -587,6 +620,7 @@ func _refresh_sleeve_id(sleeve_cards: Array[CardData]) -> void:
 		btn.text = "Swap: %s" % str(card.rank)
 		btn.pressed.connect(func() -> void:
 			if not is_animating and round_manager.swap_selected_with_sleeve(i):
-				_refresh_all()
+				_sync_hand()
+				_update_hud()
 		)
 		sleeve_container.add_child(btn)

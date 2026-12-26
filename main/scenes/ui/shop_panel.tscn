@@ -53,3 +53,11 @@ text = "Reroll"
 [node name="NextRoundButton" type="Button" parent="CenterContainer/PanelContainer/Main/Buttons" unique_id=1492363257]
 layout_mode = 2
 text = "Next Round"
+
+[node name="LoanButton" type="Button" parent="CenterContainer/PanelContainer/Main/Buttons"]
+layout_mode = 2
+text = "Loan +$15"
+
+[node name="RepayButton" type="Button" parent="CenterContainer/PanelContainer/Main/Buttons"]
+layout_mode = 2
+text = "Repay"

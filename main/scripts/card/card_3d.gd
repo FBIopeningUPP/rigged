@@ -26,13 +26,13 @@ func _ready() -> void:
 func set_card(data: CardData) -> void:
 	card_data = data
 	face_text.text = _get_card_name(data)
-	var mat := $FrontMesh.get_active_material(0)
+	var mat: Material = $CardMesh.get_active_material(0)
 	if mat is StandardMaterial3D:
 		var unique_mat := mat.duplicate() as StandardMaterial3D
 		unique_mat.albedo_color = data.get_edition_tint()
 		if data.edition == CardData.Edition.GLASS:
 			unique_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		$FrontMesh.set_surface_override_material(0, unique_mat)
+		$CardMesh.set_surface_override_material(0, unique_mat)
 
 func set_home_transform(pos: Vector3, rot: Vector3) -> void:
 	home_position = pos
