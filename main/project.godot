@@ -37,3 +37,4 @@ renderer/rendering_method.mobile="gl_compatibility"
 [autoload]
 
 AudioManager="*res://scripts/core/audio_manager.gd"
+SaveManager="*res://scripts/core/save_manager.gd"

@@ -69,6 +69,8 @@ const DEAL_DELAY := 0.06
 @onready var loaded_dice: LoadedDice3D = $LoadedDice3D
 @onready var juice: TableJuice = $TableJuice
 @onready var floor_theme: FloorThemeController = $FloorThemeController
+@onready var shot_clock: ShotClock = $ShotClock
+@onready var results_panel: ResultPanel = $HUD/ResultsPanel
 
 var round_manager: RoundManager
 
@@ -82,6 +84,7 @@ var camera_rest_rotation: Vector3
 var camera_tween: Tween
 
 var run_manager: RunManager
+var best_hand_score: int = 0
 @onready var shop_panel = $HUD/ShopPanel
 
 func _ready() -> void:
@@ -95,7 +98,11 @@ func _ready() -> void:
 	_check_boss_debt()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
+	SaveManager.record_round_reached(run_manager.current_round)
 	loaded_dice.rolled.connect(_on_dice_rolled)
+	shot_clock.expired.connect(_on_shot_clock_expired)
+	shot_clock.urgent_warning.connect(func(_seconds: int) -> void: juice.shake(0.05))
+	shot_clock.urgent_warning.connect(func(_seconds: int) -> void: AudioManager.play_chip())
 	
 	stash_button.pressed.connect(_on_stash_pressed)
 	round_manager.rigged.suspicion_changed.connect(func(val: int) -> void: suspicion_bar.value = val)
@@ -115,6 +122,7 @@ func _ready() -> void:
 
 	shop_panel.setup(run_manager)
 	shop_panel.next_round_requested.connect(_on_shop_next_round)
+	results_panel.play_again_requested.connect(_on_play_again_requested)
 	await _deal_hand()
 
 func _deal_hand() -> void:
@@ -190,6 +198,9 @@ func _deal_hand() -> void:
 
 	_update_hud()
 
+	if round_manager.round_state == "playing" and run_manager.active_boss != null:
+		shot_clock.start(15.0)
+
 
 func _sync_hand() -> void:
 	var current_hand := round_manager.deck.hand
@@ -259,6 +270,7 @@ func _on_card_clicked(card: Card3D) -> void:
 
 
 func _on_play_pressed() -> void:
+	shot_clock.pause()
 	if is_animating:
 		return
 
@@ -336,6 +348,8 @@ func _on_play_pressed() -> void:
 		% [result["hand_score"], result["total_score"]]
 	)
 
+	SaveManager.record_hand_score(result["hand_score"])
+	best_hand_score = maxi(best_hand_score, int(result["hand_score"]))
 	juice.celebrate_hand(play_zone.global_position, result["hand_score"])
 
 	chip_stack.update_score(round_manager.score)
@@ -374,9 +388,21 @@ func _on_play_pressed() -> void:
 
 	_update_hud()
 
+	if round_manager.round_state != "playing":
+		shot_clock.pause()
+	if round_manager.round_state == "won":
+		run_manager.complete_round(round_manager.hands_left)
+		if run_manager.run_won:
+			SaveManager.record_run_end(true)
+			results_panel.show_results(true, run_manager.current_round, best_hand_score, run_manager.owned_curses.size(), run_manager.currency)
+	elif round_manager.round_state == "lost":
+		run_manager.mark_run_lost()
+		SaveManager.record_run_end(false)
+		results_panel.show_results(false, run_manager.current_round, best_hand_score, run_manager.owned_curses.size(), run_manager.currency)
 
 
 func _on_discard_pressed() -> void:
+	shot_clock.pause()
 	if is_animating:
 		return
 
@@ -420,6 +446,7 @@ func _on_discard_pressed() -> void:
 
 
 func _on_restart_pressed() -> void:
+	shot_clock.pause()
 	if is_animating:
 		return
 
@@ -434,6 +461,7 @@ func _on_restart_pressed() -> void:
 	round_manager.restart_round()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
+	SaveManager.record_round_reached(run_manager.current_round)
 
 	chip_stack.update_score(0)
 
@@ -462,11 +490,42 @@ func _on_shop_next_round() -> void:
 	_check_boss_debt()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
+	SaveManager.record_round_reached(run_manager.current_round)
 	chip_stack.update_score(0)
 	_update_hud()
 	await _deal_hand()
 
 
+
+func _on_shot_clock_expired() -> void:
+	if round_manager.round_state != "playing":
+		return
+	round_manager.hands_left = maxi(0, round_manager.hands_left - 1)
+	dealer.react_slam()
+	round_manager._check_round_end()
+	_update_hud()
+	if round_manager.round_state == "lost":
+		run_manager.mark_run_lost()
+		SaveManager.record_run_end(false)
+		results_panel.show_results(false, run_manager.current_round, best_hand_score, run_manager.owned_curses.size(), run_manager.currency)
+
+func _on_play_again_requested() -> void:
+	if is_animating:
+		return
+	is_animating = true
+	for data in card_nodes.keys():
+		card_nodes[data].queue_free()
+	card_nodes.clear()
+	best_hand_score = 0
+	run_manager.start_run()
+	round_manager.start_round(run_manager.get_target_score(), run_manager.owned_curses)
+	_check_boss_debt()
+	loaded_dice.reset_round()
+	floor_theme.apply_for_round(run_manager.current_round)
+	SaveManager.record_round_reached(run_manager.current_round)
+	chip_stack.update_score(0)
+	_update_hud()
+	await _deal_hand()
 
 func _check_boss_debt() -> void:
 	if run_manager.active_boss == null or run_manager.debt == null:

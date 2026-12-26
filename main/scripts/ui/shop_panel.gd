@@ -87,6 +87,7 @@ func _on_buy_pressed(curse: CurseData, button: Button) -> void:
 		return
 	button.disabled = true
 	if run_manager.buy_curse(curse):
+		SaveManager.unlock_curse(curse.id)
 		refresh_shop()
 
 func _on_reroll_pressed() -> void:

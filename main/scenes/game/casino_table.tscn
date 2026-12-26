@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://rj1j1e1hgygy" path="res://scenes/game/loaded_dice_3d.tscn" id="5_dice"]
 [ext_resource type="Script" path="res://scripts/game/table_juice.gd" id="6_juice"]
 [ext_resource type="Script" path="res://scripts/game/floor_theme_controller.gd" id="7_floor_theme"]
+[ext_resource type="Script" path="res://scripts/core/shot_clock.gd" id="8_shot_clock"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_panel.tscn" id="9_results"]
 
 [sub_resource type="Environment" id="Environment_1"]
 
@@ -40,6 +42,9 @@ script = ExtResource("7_floor_theme")
 table_felt_mesh = NodePath("../Felt")
 key_light = NodePath("../DirectionalLight3D")
 world_env = NodePath("../WorldEnvironment")
+
+[node name="ShotClock" type="Node" parent="."]
+script = ExtResource("8_shot_clock")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1261737877]
 transform = Transform3D(1, 0, 0, 0, 0.7880107, 0.6156615, 0, -0.6156615, 0.7880107, 0, 9, 10)
@@ -164,3 +169,5 @@ text = "Restart"
 
 [node name="ShopPanel" parent="HUD" unique_id=2071158036 instance=ExtResource("3_shop_panel")]
 visible = false
+
+[node name="ResultsPanel" parent="HUD" instance=ExtResource("9_results")]
