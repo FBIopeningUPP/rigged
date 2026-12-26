@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/game/floor_theme_controller.gd" id="7_floor_theme"]
 [ext_resource type="Script" path="res://scripts/core/shot_clock.gd" id="8_shot_clock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/results_panel.tscn" id="9_results"]
+[ext_resource type="Script" path="res://scripts/ui/boss_banner.gd" id="10_boss_banner"]
 
 [sub_resource type="Environment" id="Environment_1"]
 
@@ -171,3 +172,32 @@ text = "Restart"
 visible = false
 
 [node name="ResultsPanel" parent="HUD" instance=ExtResource("9_results")]
+
+[node name="BossBanner" type="PanelContainer" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -70.0
+offset_right = 220.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("10_boss_banner")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/BossBanner"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BossTitle" type="Label" parent="HUD/BossBanner/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="BossDesc" type="Label" parent="HUD/BossBanner/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3

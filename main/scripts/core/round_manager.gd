@@ -20,6 +20,8 @@ var consecutive_count: int = 0
 var rigged: RiggedManager
 var bonus_chips: int = 0
 var bonus_mult: int = 0
+var selected_deck_preset: DeckPreset.Preset = DeckPreset.Preset.STANDARD
+var owned_vouchers: Array[VoucherData] = []
 
 func _ready() -> void:
 	curse_manager = CurseManager.new()
@@ -34,8 +36,8 @@ func remove_curse(curse: CurseData) -> void:
 func start_round(target: int = STARTING_TARGET, curses: Array[CurseData] = []) -> void:
 	score = 0
 	target_score = target
-	hands_left = STARTING_HANDS
-	discards_left = STARTING_DISCARDS
+	hands_left = maxi(0, STARTING_HANDS - GameConfig.get_hand_penalty()) + VoucherData.count_kind(owned_vouchers, VoucherData.Kind.EXTRA_HAND)
+	discards_left = maxi(0, STARTING_DISCARDS - GameConfig.get_discard_penalty()) + VoucherData.count_kind(owned_vouchers, VoucherData.Kind.EXTRA_DISCARD)
 	selected_cards.clear()
 	round_state = "playing"
 	
@@ -50,7 +52,7 @@ func start_round(target: int = STARTING_TARGET, curses: Array[CurseData] = []) -
 	curse_manager.clear_curses()
 	for curse in curses:
 		curse_manager.add_curse(curse)
-	deck.build_standard_deck()
+	DeckPreset.apply_to_deck(selected_deck_preset, deck)
 	deck.draw_cards(STARTING_HAND_SIZE)
 	curse_manager.on_round_start(self)
 	

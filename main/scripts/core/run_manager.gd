@@ -15,12 +15,14 @@ var max_rounds: int = MAX_ROUNDS
 var currency: int = STARTING_CURRENCY
 
 var owned_curses: Array[CurseData] = []
+var owned_vouchers: Array[VoucherData] = []
 var active_boss: BossData
 
 var round_reward_paid: bool = false
 var run_won: bool = false
 var run_lost: bool = false
 var debt: DebtManager
+var active_chip: RiggedChipData
 
 func _ready() -> void:
 	debt = DebtManager.new()
@@ -29,8 +31,9 @@ func _ready() -> void:
 
 func start_run() -> void:
 	current_round = 1
-	currency = STARTING_CURRENCY
+	currency = GameConfig.get_starting_cash()
 	owned_curses.clear()
+	owned_vouchers.clear()
 
 	active_boss = null
 	round_reward_paid = false
@@ -49,6 +52,8 @@ func get_target_score() -> int:
 	if active_boss != null:
 		target = roundi(target * active_boss.target_multiplier)
 
+	target = roundi(target * GameConfig.get_target_multiplier())
+
 	return target
 
 
@@ -56,10 +61,10 @@ func complete_round(unused_hands: int) -> void:
 	if round_reward_paid:
 		return
 
-	currency += 5 + maxi(unused_hands, 0)
+	currency += 5 + maxi(unused_hands, 0) + 3 * VoucherData.count_kind(owned_vouchers, VoucherData.Kind.INTEREST_BOOST)
 	round_reward_paid = true
 
-	if current_round >= max_rounds:
+	if GameConfig.is_run_won(current_round, max_rounds):
 		run_won = true
 
 

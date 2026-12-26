@@ -59,7 +59,7 @@ const DEAL_DELAY := 0.06
 @onready var discard_button: Button = $HUD/Main/UI/Actions/DiscardButton
 @onready var restart_button: Button = $HUD/Main/UI/Actions/RestartButton
 
-@onready var boss_banner: Label = $HUD/Main/UI/BossBanner
+@onready var boss_banner: BossBanner = $HUD/BossBanner
 @onready var end_state_label: Label = $HUD/Main/UI/EndStateLabel
 
 @onready var suspicion_bar: ProgressBar = $HUD/Main/UI/SuspicionBar
@@ -94,6 +94,7 @@ func _ready() -> void:
 	
 	round_manager = RoundManager.new()
 	add_child(round_manager)
+	round_manager.owned_vouchers = run_manager.owned_vouchers
 	round_manager.start_round(run_manager.get_target_score(), run_manager.owned_curses)
 	_check_boss_debt()
 	loaded_dice.reset_round()
@@ -123,7 +124,17 @@ func _ready() -> void:
 	shop_panel.setup(run_manager)
 	shop_panel.next_round_requested.connect(_on_shop_next_round)
 	results_panel.play_again_requested.connect(_on_play_again_requested)
+	await _play_boss_intro()
 	await _deal_hand()
+
+func _play_boss_intro() -> void:
+	if run_manager.active_boss == null:
+		dealer.react_boss_lean(false)
+		return
+	var boss := run_manager.active_boss
+	dealer.react_boss_lean(true)
+	juice.shake(0.2)
+	await boss_banner.play_intro(boss.title, boss.description)
 
 func _deal_hand() -> void:
 	is_animating = true
@@ -281,6 +292,19 @@ func _on_play_pressed() -> void:
 
 	if not preview.get("valid", false):
 		return
+
+	if round_manager.selected_cards.size() == 1 and run_manager.active_chip != null:
+		var chip := run_manager.active_chip
+		var card := round_manager.selected_cards[0]
+		chip.apply_to_card(card, round_manager.deck)
+		run_manager.active_chip = null
+		juice.burst_at(play_zone.global_position, Color(1.0, 0.85, 0.2), 28)
+		AudioManager.play_chip()
+		if not round_manager.deck.hand.has(card):
+			round_manager.selected_cards.erase(card)
+			_sync_hand()
+			_update_hud()
+			return
 
 	is_animating = true
 	_update_button_states()
@@ -469,6 +493,7 @@ func _on_restart_pressed() -> void:
 
 	_update_hud()
 
+	await _play_boss_intro()
 	await _deal_hand()
 
 
@@ -483,6 +508,7 @@ func _on_shop_next_round() -> void:
 	card_nodes.clear()
 
 	run_manager.advance_round()
+	round_manager.owned_vouchers = run_manager.owned_vouchers
 	round_manager.start_round(
 		run_manager.get_target_score(),
 		run_manager.owned_curses
@@ -493,6 +519,7 @@ func _on_shop_next_round() -> void:
 	SaveManager.record_round_reached(run_manager.current_round)
 	chip_stack.update_score(0)
 	_update_hud()
+	await _play_boss_intro()
 	await _deal_hand()
 
 
@@ -518,6 +545,7 @@ func _on_play_again_requested() -> void:
 	card_nodes.clear()
 	best_hand_score = 0
 	run_manager.start_run()
+	round_manager.owned_vouchers = run_manager.owned_vouchers
 	round_manager.start_round(run_manager.get_target_score(), run_manager.owned_curses)
 	_check_boss_debt()
 	loaded_dice.reset_round()
@@ -525,6 +553,7 @@ func _on_play_again_requested() -> void:
 	SaveManager.record_round_reached(run_manager.current_round)
 	chip_stack.update_score(0)
 	_update_hud()
+	await _play_boss_intro()
 	await _deal_hand()
 
 func _check_boss_debt() -> void:
