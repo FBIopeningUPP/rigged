@@ -17,7 +17,7 @@ func clear_curses() -> void:
 
 func on_round_start(round_manager: RoundManager) -> void:
 	for curse in active_curses:
-		curse._on_round_start(round_manager)
+		curse.on_round_start(round_manager)
 
 func on_hand_evaluated(result: Dictionary, context: Dictionary) -> void:
 	for curse in active_curses:

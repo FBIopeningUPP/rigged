@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://chn8raeqleeag"]
 
-[ext_resource type="Script" path="res://scripts/game/chip_stack_3d.gd" id="1"]
+[ext_resource type="Script" uid="uid://jr6ee48l4u2q" path="res://scripts/game/chip_stack_3d.gd" id="1"]
 
-[node name="ChipStack3D" type="Node3D"]
+[node name="ChipStack3D" type="Node3D" unique_id=1617797820]
 script = ExtResource("1")

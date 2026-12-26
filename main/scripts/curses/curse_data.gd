@@ -6,7 +6,7 @@ extends Resource
 @export_multiline var description: String = ""
 @export var cost: int = 0
 
-func _on_round_start(round_manager: RoundManager) -> void:
+func on_round_start(round_manager: RoundManager) -> void:
 	pass
 
 func on_card_scored(card: CardData, context: Dictionary) -> void:

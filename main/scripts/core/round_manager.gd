@@ -17,6 +17,7 @@ var selected_cards: Array[CardData] = []
 var round_state: String = "playing"
 var last_hand_type: int = HandType.Type.INVALID
 var consecutive_count: int = 0
+var rigged: RiggedManager
 
 func _ready() -> void:
 	curse_manager = CurseManager.new()
@@ -30,7 +31,7 @@ func remove_curse(curse: CurseData) -> void:
 
 func start_round(target: int = STARTING_TARGET, curses: Array[CurseData] = []) -> void:
 	score = 0
-	target_score = STARTING_TARGET
+	target_score = target
 	hands_left = STARTING_HANDS
 	discards_left = STARTING_DISCARDS
 	selected_cards.clear()
@@ -48,6 +49,12 @@ func start_round(target: int = STARTING_TARGET, curses: Array[CurseData] = []) -
 	deck.build_standard_deck()
 	deck.draw_cards(STARTING_HAND_SIZE)
 	curse_manager.on_round_start(self)
+	
+	if rigged == null:
+		rigged = RiggedManager.new()
+		add_child(rigged)
+		rigged.caught_cheating.connect(_on_caught_cheating)
+	rigged.reset_round()
 	
 func toggle_card_selection(card: CardData) -> bool:
 	if round_state != "playing":
@@ -129,8 +136,23 @@ func play_hand() -> Dictionary:
 	selected_cards.clear()
 	deck.discard_cards(played_cards)
 	
+	for card in result["scoring_cards"]:
+		if card.edition == CardData.Edition.GLASS and randf() < 0.5:
+			deck.discard_pile.erase(cardw)
+	
 	_draw_to_hand_size()
 	_check_round_end()
+	
+	for card in result["scoring_cards"]:
+		var card_chips: int = card.get_base_chips()
+		match card.edition:
+			CardData.Edition.NEON_FOIL:
+				card_chips += 25
+			CardData.Edition.GLASS:
+				mult *= 2
+			CardData.Edition.BURNED:
+				mult += 4
+		card += card_chips
 	
 	result["total_score"] = score
 	return result
@@ -169,3 +191,26 @@ func _invalid_hand_result() -> Dictionary:
 		"base_mult": 0,
 		"scoring_cards": [],
 	}
+
+func stash_selected_to_sleeve() -> bool:
+	if round_state != "playing" or selected_cards.size() != 1:
+		return false
+	var card := selected_cards[0]
+	if rigged.stash_card(card, deck.hand):
+		selected_cards.clear()
+		_draw_to_hand_size()
+		return true
+	return false
+
+func swap_selected_with_sleeve(sleeve_index: int) -> bool:
+	if round_state != "playing" or selected_cards.size() != 1:
+		return false
+	var card := selected_cards[0]
+	if rigged.swap_with_sleeve(sleeve_index, card, deck.hand):
+		selected_cards.clear()
+		return true
+	return false
+
+func _on_caught_cheating(_penalty_text: String) -> void:
+	hands_left = maxi(0, hands_left - 1)
+	_check_round_end()

@@ -59,6 +59,12 @@ const DEAL_DELAY := 0.06
 @onready var discard_button: Button = $HUD/Main/UI/Actions/DiscardButton
 @onready var restart_button: Button = $HUD/Main/UI/Actions/RestartButton
 
+@onready var boss_banner: Label = $HUD/Main/UI/BossBanner
+@onready var end_state_label: Label = $HUD/Main/UI/EndStateLabel
+
+@onready var suspicion_bar: ProgressBar = $HUD/Main/UI/SuspicionBar
+@onready var stash_button: Button = $Hud/Main/UI/StashButton
+@onready var sleeve_container: HBoxContainer = $Hud/Main/UI/SleeveContainer
 
 var round_manager: RoundManager
 
@@ -75,63 +81,33 @@ var run_manager: RunManager
 @onready var shop_panel = $HUD/ShopPanel
 
 func _ready() -> void:
+	run_manager = RunManager.new()
+	add_child(run_manager)
+	run_manager.start_run()
+	
 	round_manager = RoundManager.new()
 	add_child(round_manager)
-
+	round_manager.start_round(run_manager.get_target_score(), run_manager.owned_curses)
+	
+	stash_button.pressed.connect(_on_stash_pressed)
+	round_manager.rigged.suspicion_changed.connect(func(val: int) -> void: suspicion_bar.value = val)
+	round_manager.rigged.sleeve_updated.connect(_refresh_sleeve_ui)
+	round_manager.rigged.caught_cheating.connect(func(msg: String) -> void: preview_label.text = msg)
+	
 	camera_rest_position = camera.position
 	camera_rest_rotation = camera.rotation
-
+	
 	play_button.pressed.connect(_on_play_pressed)
 	discard_button.pressed.connect(_on_discard_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
-	
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_double_or_nothing.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_number_crunch.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_anti_royalty.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_echo_hand.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_upside_down.gd").new())
 
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_blood_money.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_spadework.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_diamond_edge.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_clubbing.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_even_steven.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_oddball.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_ace_in_the_hole.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_royal_tax.gd").new())
-
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_pair_pressure.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_threes_a_crowd.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_straight_shooter.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_flush_rush.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_high_roller.gd").new())
-
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_last_stand.gd").new())
-	round_manager.add_curse(load("res://scripts/curses/impl/curse_hoarder.gd").new())
-
-	round_manager.start_round()
-
-	chip_stack.update_score(round_manager.score)
-
-	_update_hud()
-
+	shop_panel.setup(run_manager)
+	shop_panel.next_round_requested.connect(_on_shop_next_round)
 	await _deal_hand()
 
 func _deal_hand() -> void:
 	is_animating = true
-	_update_curses_bar()
 	_update_button_states()
-
-
-func _update_curses_bar() -> void:
-	for child in curses_bar.get_children():
-		child.queue_free()
-	for curse in round_manager.curse_manager.active_curses:
-		var lbl := Label.new()
-		lbl.text = "[%s]" % curse.title
-		lbl.tooltip_text = curse.description
-		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
-		curses_bar.add_child(lbl)
 
 	var hand := round_manager.deck.hand
 	var count := hand.size()
@@ -283,19 +259,7 @@ func _on_play_pressed() -> void:
 		return
 
 	is_animating = true
-	_update_curses_bar()
 	_update_button_states()
-
-
-func _update_curses_bar() -> void:
-	for child in curses_bar.get_children():
-		child.queue_free()
-	for curse in round_manager.curse_manager.active_curses:
-		var lbl := Label.new()
-		lbl.text = "[%s]" % curse.title
-		lbl.tooltip_text = curse.description
-		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
-		curses_bar.add_child(lbl)
 
 	var played_cards := round_manager.selected_cards.duplicate()
 
@@ -406,19 +370,7 @@ func _on_discard_pressed() -> void:
 		return
 
 	is_animating = true
-	_update_curses_bar()
 	_update_button_states()
-
-
-func _update_curses_bar() -> void:
-	for child in curses_bar.get_children():
-		child.queue_free()
-	for curse in round_manager.curse_manager.active_curses:
-		var lbl := Label.new()
-		lbl.text = "[%s]" % curse.title
-		lbl.tooltip_text = curse.description
-		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
-		curses_bar.add_child(lbl)
 
 	var discarded_cards := round_manager.selected_cards.duplicate()
 
@@ -473,6 +425,26 @@ func _on_restart_pressed() -> void:
 
 	_update_hud()
 
+	await _deal_hand()
+
+
+func _on_shop_next_round() -> void:
+	if not run_manager.can_continue():
+		return
+
+	is_animating = true
+	for data in card_nodes.keys():
+		var card: Card3D = card_nodes[data]
+		card.queue_free()
+	card_nodes.clear()
+
+	run_manager.advance_round()
+	round_manager.start_round(
+		run_manager.get_target_score(),
+		run_manager.owned_curses
+	)
+	chip_stack.update_score(0)
+	_update_hud()
 	await _deal_hand()
 
 
@@ -599,3 +571,22 @@ func _update_button_states() -> void:
 	)
 
 	restart_button.disabled = is_animating
+
+func _on_stash_pressed() -> void:
+	if is_animating:
+		return
+	if round_manager.stash_selected_to_sleeve():
+		_refresh_all()
+
+func _refresh_sleeve_id(sleeve_cards: Array[CardData]) -> void:
+	for child in sleeve_container.get_children():
+		child.queue_free()
+	for i in range(sleeve_cards.size()):
+		var card := sleeve_cards[i]
+		var btn := Button.new()
+		btn.text = "Swap: %s" % str(card.rank)
+		btn.pressed.connect(func() -> void:
+			if not is_animating and round_manager.swap_selected_with_sleeve(i):
+				_refresh_all()
+		)
+		sleeve_container.add_child(btn)

@@ -1,12 +1,13 @@
+
 class_name RunManager
 extends Node
 
 const STARTING_CURRENCY := 4
-const MAX_ROUNDS := 8
+const MAX_ROUNDS := 9
 
 const ROUND_TARGETS: Array[int] = [
-	300, 450, 700, 1000,
-	1400, 1900, 2500, 3200
+	300, 450, 700, 1000, 1400,
+	1900, 2500, 3200, 4000
 ]
 
 var current_round: int = 1
@@ -14,42 +15,75 @@ var max_rounds: int = MAX_ROUNDS
 var currency: int = STARTING_CURRENCY
 
 var owned_curses: Array[CurseData] = []
+var active_boss: BossData
+
 var round_reward_paid: bool = false
-var curreny: int = STARTING_CURRENCY
+var run_won: bool = false
+var run_lost: bool = false
+
 
 func start_run() -> void:
 	current_round = 1
 	currency = STARTING_CURRENCY
 	owned_curses.clear()
+
+	active_boss = null
 	round_reward_paid = false
+	run_won = false
+	run_lost = false
+
 
 func get_target_score() -> int:
 	var index := clampi(current_round - 1, 0, ROUND_TARGETS.size() - 1)
-	return ROUND_TARGETS[index]
+	var target := ROUND_TARGETS[index]
+
+	active_boss = BossRegistry.get_boss(current_round)
+
+	if active_boss != null:
+		target = roundi(target * active_boss.target_multiplier)
+
+	return target
+
 
 func complete_round(unused_hands: int) -> void:
 	if round_reward_paid:
 		return
+
 	currency += 5 + maxi(unused_hands, 0)
 	round_reward_paid = true
 
+	if current_round >= max_rounds:
+		run_won = true
+
+
+func mark_run_lost() -> void:
+	run_lost = true
+
+
 func buy_curse(curse: CurseData) -> bool:
-	if curse == null:
+	if curse == null or run_won or run_lost:
 		return false
+
 	if currency < curse.cost:
 		return false
+
 	for owned in owned_curses:
 		if owned.id == curse.id:
 			return false
+
 	currency -= curse.cost
 	owned_curses.append(curse)
 	return true
 
+
 func can_continue() -> bool:
-	return current_round < max_rounds
+	return current_round < max_rounds and not run_won and not run_lost
+
 
 func advance_round() -> void:
 	if not can_continue():
-		return 
+		return
+
 	current_round += 1
 	round_reward_paid = false
+	active_boss = null
