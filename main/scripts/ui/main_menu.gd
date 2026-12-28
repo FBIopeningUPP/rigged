@@ -6,6 +6,7 @@ extends Control
 @onready var compendium_panel: CompendiumPanel = $CompendiumPanel
 
 func _ready() -> void:
+	theme = CasinoTheme.build()
 	play_button.pressed.connect(_on_play_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	compendium_button.pressed.connect(func() -> void: compendium_panel.open())

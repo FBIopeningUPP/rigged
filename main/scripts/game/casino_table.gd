@@ -71,6 +71,8 @@ const DEAL_DELAY := 0.06
 @onready var floor_theme: FloorThemeController = $FloorThemeController
 @onready var shot_clock: ShotClock = $ShotClock
 @onready var results_panel: ResultPanel = $HUD/ResultsPanel
+@onready var pause_menu: PauseMenu = $HUD/PauseMenu
+@onready var modifiers_bar: ActiveModifiersBar = $HUD/ModifiersBar
 
 var round_manager: RoundManager
 
@@ -88,6 +90,12 @@ var best_hand_score: int = 0
 @onready var shop_panel = $HUD/ShopPanel
 
 func _ready() -> void:
+	var ui_theme := CasinoTheme.build()
+	$HUD/Main.theme = ui_theme
+	for child in $HUD.get_children():
+		if child is Control:
+			child.theme = ui_theme
+
 	run_manager = RunManager.new()
 	add_child(run_manager)
 	run_manager.start_run()
@@ -99,6 +107,7 @@ func _ready() -> void:
 	_check_boss_debt()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
+	modifiers_bar.refresh(run_manager.owned_curses)
 	SaveManager.record_round_reached(run_manager.current_round)
 	loaded_dice.rolled.connect(_on_dice_rolled)
 	shot_clock.expired.connect(_on_shot_clock_expired)
@@ -124,6 +133,7 @@ func _ready() -> void:
 	shop_panel.setup(run_manager)
 	shop_panel.next_round_requested.connect(_on_shop_next_round)
 	results_panel.play_again_requested.connect(_on_play_again_requested)
+	pause_menu.restart_requested.connect(_on_play_again_requested)
 	await _play_boss_intro()
 	await _deal_hand()
 
@@ -485,6 +495,7 @@ func _on_restart_pressed() -> void:
 	round_manager.restart_round()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
+	modifiers_bar.refresh(run_manager.owned_curses)
 	SaveManager.record_round_reached(run_manager.current_round)
 
 	chip_stack.update_score(0)
@@ -516,6 +527,7 @@ func _on_shop_next_round() -> void:
 	_check_boss_debt()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
+	modifiers_bar.refresh(run_manager.owned_curses)
 	SaveManager.record_round_reached(run_manager.current_round)
 	chip_stack.update_score(0)
 	_update_hud()
@@ -550,6 +562,7 @@ func _on_play_again_requested() -> void:
 	_check_boss_debt()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
+	modifiers_bar.refresh(run_manager.owned_curses)
 	SaveManager.record_round_reached(run_manager.current_round)
 	chip_stack.update_score(0)
 	_update_hud()
