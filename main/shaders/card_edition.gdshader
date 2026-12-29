@@ -9,9 +9,9 @@ void fragment() {
 	vec3 emit = vec3(0.0);
 	if (edition_mode == 1) {
 		float wave = sin((UV.x * 8.0 + UV.y * 5.0) + TIME * sheen_speed) * 0.5 + 0.5;
-		vec3 holo = mix(vec3(0.2, 0.95, 1.0), vec3(1.0, 0.25, 0.85), wave);
-		col = mix(col, holo, 0.45);
-		emit = holo * (0.35 + wave * 0.45);
+		vec3 gold = mix(vec3(0.78, 0.58, 0.22), vec3(1.0, 0.9, 0.55), wave);
+		col = mix(col, gold, 0.4);
+		emit = gold * (0.18 + wave * 0.25);
 	} else if (edition_mode == 2) {
 		float shine = pow(max(0.0, sin((UV.x - UV.y) * 10.0 + TIME * sheen_speed)), 4.0);
 		col = mix(vec3(0.7, 0.9, 1.0), vec3(1.0), shine);

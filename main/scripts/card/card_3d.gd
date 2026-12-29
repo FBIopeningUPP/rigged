@@ -6,6 +6,8 @@ signal hovered(card: Card3D)
 signal unhovered(card: Card3D)
 
 @onready var face_text: Label3D = $FaceText
+@onready var corner_top_left: Label3D = $CornerTopLeft
+@onready var corner_bottom_right: Label3D = $CornerBottomRight
 @onready var hitbox: Area3D = $Hitbox
 
 var card_data: CardData
@@ -27,7 +29,14 @@ func _ready() -> void:
 	
 func set_card(data: CardData) -> void:
 	card_data = data
-	face_text.text = _get_card_name(data)
+	var label := _get_card_name(data)
+	var ink := Color(0.76, 0.12, 0.15, 1.0) if (data.suit == CardData.Suit.HEARTS or data.suit == CardData.Suit.DIAMONDS) else Color(0.1, 0.1, 0.12, 1.0)
+	face_text.text = label
+	face_text.modulate = ink
+	corner_top_left.text = label
+	corner_top_left.modulate = ink
+	corner_bottom_right.text = label
+	corner_bottom_right.modulate = ink
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/card_edition.gdshader")
 	mat.set_shader_parameter("edition_mode", data.edition)
@@ -100,11 +109,11 @@ func _on_mouse_exited() -> void:
 	_update_home_position()
 
 func _update_home_position() -> void:
-	var height := 0
+	var height: float = 0.0
 	if is_hovered:
 		height += 0.08
 	if is_selected:
-		height += .2
+		height += 0.2
 	var target := home_position + Vector3.UP * height
 	animate_to(target, home_rotation, 0.12)
 	
