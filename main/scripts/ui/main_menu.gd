@@ -28,6 +28,7 @@ func _ready() -> void:
 	
 	endless_check.button_pressed = GameConfig.endless_mode
 	endless_check.toggled.connect(func(on: bool) -> void: GameConfig.endless_mode = on)
+	play_button.grab_focus()
 
 func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/game/casino_table.tscn")

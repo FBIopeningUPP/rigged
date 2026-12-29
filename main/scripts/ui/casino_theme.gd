@@ -1,44 +1,66 @@
 class_name CasinoTheme
 extends RefCounted
 
-static func build() -> Theme:
-	var theme := Theme.new()
-	
-	var bg := Color(0.07, 0.08, 0.11, 0.94)
-	var bg_hover := Color(0.14, 0.16, 0.22, 0.98)
-	var bg_pressed := Color(0.04, 0.05, 0.07, 1.0)
-	var bg_disabled := Color(0.06, 0.06, 0.08, 0.6)
-	var gold := Color(0.95, 0.76, 0.28)
-	var neon := Color(0.28, 0.92, 1.0)
-	var text := Color(0.95, 0.95, 0.97)
-	var text_dim := Color(0.55, 0.57, 0.64)
-	
-	var panel_style := _make_box(bg, gold, 2, 10, 14)
-	theme.set_stylebox("panel", "PanelContainer", panel_style)
-	
-	theme.set_stylebox("normal", "Button", _make_box(bg, gold * Color(0.85, 0.85, 0.85), 2, 8, 10))
-	theme.set_stylebox("hover", "Button", _make_box(bg_hover, neon, 2, 8, 10))
-	theme.set_stylebox("pressed", "Button", _make_box(bg_pressed, neon, 2, 8, 10))
-	theme.set_stylebox("disabled", "Button", _make_box(bg_disabled, Color(0.25, 0.26, 0.3), 1, 8, 10))
-	
-	theme.set_color("font_color", "Button", text)
-	theme.set_color("font_hover_color", "Button", neon)
-	theme.set_color("font_pressed_color", "Button", gold)
-	theme.set_color("font_disabled_color", "Button", text_dim)
-	theme.set_color("font_color", "Label", text)
-	
-	var bar_bg := _make_box(Color(0.05, 0.06, 0.08, 0.95), Color(0.3, 0.32, 0.4), 1, 6, 0)
-	var bar_fill := _make_box(Color(1.0, 0.2, 0.25), Color(1.0, 0.45, 0.45), 1, 6, 0)
-	theme.set_stylebox("background", "ProgressBar", bar_bg)
-	theme.set_stylebox("fill", "ProgressBar", bar_fill)
-	
-	return theme
+const FONT_PATH := "res://assets/fonts/EB_Garamond/EBGaramond-Regular.ttf"
 
-static func _make_box(fill: Color, border: Color, border_w: int, radius: int, pad: int) -> StyleBoxFlat:
+static func build() -> Theme:
+	var t := Theme.new()
+	var font := load(FONT_PATH) as Font
+	if font:
+		t.default_font = font
+		t.default_font_size = 20
+
+	var panel := _box(Color(0.04, 0.045, 0.048, 0.90), Color(0.30, 0.26, 0.21, 0.85), 1, 0)
+	t.set_stylebox("panel", "PanelContainer", panel)
+
+	var empty := StyleBoxEmpty.new()
+	empty.content_margin_left = 4.0
+	empty.content_margin_right = 4.0
+	empty.content_margin_top = 4.0
+	empty.content_margin_bottom = 4.0
+
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(0.04, 0.07, 0.05, 0.28)
+	hover.border_width_left = 2
+	hover.border_color = Color(0.92, 0.88, 0.78, 0.8)
+	hover.content_margin_left = 10.0
+	hover.content_margin_right = 10.0
+	hover.content_margin_top = 4.0
+	hover.content_margin_bottom = 4.0
+
+	var pressed := hover.duplicate() as StyleBoxFlat
+	pressed.border_color = Color(0.9, 0.78, 0.56, 1.0)
+
+	for control_type in ["Button", "OptionButton", "CheckButton"]:
+		t.set_stylebox("normal", control_type, empty)
+		t.set_stylebox("hover", control_type, hover)
+		t.set_stylebox("focus", control_type, hover)
+		t.set_stylebox("pressed", control_type, pressed)
+		t.set_stylebox("disabled", control_type, empty)
+		t.set_color("font_color", control_type, Color(0.86, 0.85, 0.79, 0.86))
+		t.set_color("font_hover_color", control_type, Color(1, 0.98, 0.9, 1))
+		t.set_color("font_focus_color", control_type, Color(1, 0.98, 0.9, 1))
+		t.set_color("font_pressed_color", control_type, Color(0.94, 0.84, 0.6, 1))
+		t.set_color("font_disabled_color", control_type, Color(0.65, 0.64, 0.6, 0.34))
+
+	var bar_bg := _box(Color(0.06, 0.06, 0.07, 0.9), Color(0.32, 0.28, 0.22, 0.8), 1, 0)
+	var bar_fill := _box(Color(0.72, 0.52, 0.30, 0.95), Color.TRANSPARENT, 0, 0)
+	t.set_stylebox("background", "ProgressBar", bar_bg)
+	t.set_stylebox("fill", "ProgressBar", bar_fill)
+
+	t.set_color("font_color", "Label", Color(0.9, 0.85, 0.76))
+	t.set_color("default_color", "RichTextLabel", Color(0.9, 0.85, 0.76))
+
+	return t
+
+static func _box(bg: Color, border: Color, bw: int, radius: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = fill
+	sb.bg_color = bg
 	sb.border_color = border
-	sb.set_border_width_all(border_w)
+	sb.set_border_width_all(bw)
 	sb.set_corner_radius_all(radius)
-	sb.set_content_margin_all(pad)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
 	return sb

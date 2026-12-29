@@ -10,14 +10,6 @@ roughness = 0.55
 material = SubResource("StandardMaterial3D_card")
 size = Vector3(0.72, 0.04, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_back"]
-albedo_color = Color(0.42, 0.08, 0.1, 1)
-roughness = 0.45
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_back"]
-material = SubResource("StandardMaterial3D_back")
-size = Vector2(0.66, 0.94)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gold_frame"]
 albedo_color = Color(0.72, 0.55, 0.24, 1)
 metallic = 0.45
@@ -26,6 +18,14 @@ roughness = 0.35
 [sub_resource type="PlaneMesh" id="PlaneMesh_frame"]
 material = SubResource("StandardMaterial3D_gold_frame")
 size = Vector2(0.68, 0.96)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_back"]
+albedo_color = Color(0.42, 0.08, 0.1, 1)
+roughness = 0.45
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_back"]
+material = SubResource("StandardMaterial3D_back")
+size = Vector2(0.66, 0.94)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sv15i"]
 size = Vector3(0.72, 0.06, 1)
@@ -36,11 +36,11 @@ script = ExtResource("1_xgpja")
 [node name="CardMesh" type="MeshInstance3D" parent="." unique_id=854097214]
 mesh = SubResource("BoxMesh_iou73")
 
-[node name="BackTrim" type="MeshInstance3D" parent="."]
+[node name="BackTrim" type="MeshInstance3D" parent="." unique_id=1075854350]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.0205, 0)
 mesh = SubResource("PlaneMesh_frame")
 
-[node name="BackFace" type="MeshInstance3D" parent="."]
+[node name="BackFace" type="MeshInstance3D" parent="." unique_id=385625051]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.0212, 0)
 mesh = SubResource("PlaneMesh_back")
 
@@ -52,7 +52,7 @@ text = "A
 font_size = 56
 outline_size = 0
 
-[node name="CornerTopLeft" type="Label3D" parent="."]
+[node name="CornerTopLeft" type="Label3D" parent="." unique_id=237193216]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.24, 0.022, -0.34)
 modulate = Color(0.12, 0.12, 0.15, 1)
 text = "A
@@ -60,7 +60,7 @@ text = "A
 font_size = 24
 outline_size = 0
 
-[node name="CornerBottomRight" type="Label3D" parent="."]
+[node name="CornerBottomRight" type="Label3D" parent="." unique_id=825427823]
 transform = Transform3D(-1, 0, 0, 0, 4.371139e-08, -1, 0, -1, -4.371139e-08, 0.24, 0.022, 0.34)
 modulate = Color(0.12, 0.12, 0.15, 1)
 text = "A
