@@ -2,6 +2,8 @@ class_name Card3D
 extends Node3D
 
 signal clicked(card: Card3D)
+signal hovered(card: Card3D)
+signal unhovered(card: Card3D)
 
 @onready var face_text: Label3D = $FaceText
 @onready var hitbox: Area3D = $Hitbox
@@ -26,13 +28,10 @@ func _ready() -> void:
 func set_card(data: CardData) -> void:
 	card_data = data
 	face_text.text = _get_card_name(data)
-	var mat: Material = $CardMesh.get_active_material(0)
-	if mat is StandardMaterial3D:
-		var unique_mat := mat.duplicate() as StandardMaterial3D
-		unique_mat.albedo_color = data.get_edition_tint()
-		if data.edition == CardData.Edition.GLASS:
-			unique_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		$CardMesh.set_surface_override_material(0, unique_mat)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/card_edition.gdshader")
+	mat.set_shader_parameter("edition_mode", data.edition)
+	$CardMesh.set_surface_override_material(0, mat)
 
 func set_home_transform(pos: Vector3, rot: Vector3) -> void:
 	home_position = pos
@@ -92,10 +91,12 @@ func set_selected(value: bool) -> void:
 
 func _on_mouse_entered() -> void:
 	is_hovered = true
+	hovered.emit(self)
 	_update_home_position()
 
 func _on_mouse_exited() -> void:
 	is_hovered = false
+	unhovered.emit(self)
 	_update_home_position()
 
 func _update_home_position() -> void:

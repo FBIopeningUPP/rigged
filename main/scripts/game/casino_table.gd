@@ -73,6 +73,7 @@ const DEAL_DELAY := 0.06
 @onready var results_panel: ResultPanel = $HUD/ResultsPanel
 @onready var pause_menu: PauseMenu = $HUD/PauseMenu
 @onready var modifiers_bar: ActiveModifiersBar = $HUD/ModifiersBar
+@onready var card_tooltip: CardTooltip = $HUD/CardTooltip
 
 var round_manager: RoundManager
 
@@ -199,6 +200,8 @@ func _deal_hand() -> void:
 		card.set_face_up_immediate(false)
 
 		card.clicked.connect(_on_card_clicked)
+		card.hovered.connect(func(c: Card3D) -> void: card_tooltip.show_card(c.card_data))
+		card.unhovered.connect(func(_c: Card3D) -> void: card_tooltip.hide_tooltip())
 
 		card_nodes[data] = card
 

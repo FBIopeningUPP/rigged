@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/ui/boss_banner.gd" id="10_boss_banner"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="11_pause"]
 [ext_resource type="Script" path="res://scripts/ui/active_modifiers_bar.gd" id="12_modifiers"]
+[ext_resource type="Script" path="res://scripts/ui/card_tooltip.gd" id="13_tooltip"]
 
 [sub_resource type="Environment" id="Environment_1"]
 
@@ -217,3 +218,17 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/separation = 8
 script = ExtResource("12_modifiers")
+
+[node name="CardTooltip" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 280.0
+offset_bottom = 100.0
+mouse_filter = 2
+script = ExtResource("13_tooltip")
+
+[node name="InfoLabel" type="Label" parent="HUD/CardTooltip"]
+layout_mode = 2
+text = ""
+autowrap_mode = 3
