@@ -45,7 +45,9 @@ func start_run() -> void:
 
 func get_target_score() -> int:
 	var index := clampi(current_round - 1, 0, ROUND_TARGETS.size() - 1)
-	var target := ROUND_TARGETS[index]
+	var target := ROUND_TARGETS[clampi(current_round - 1, 0, ROUND_TARGETS.size() - 1)]
+	if current_round > ROUND_TARGETS.size():
+		target = roundi(target * pow(1.45, current_round - ROUND_TARGETS.size()))
 
 	active_boss = BossRegistry.get_boss(current_round)
 
@@ -89,7 +91,8 @@ func buy_curse(curse: CurseData) -> bool:
 
 
 func can_continue() -> bool:
-	return current_round < max_rounds and not run_won and not run_lost
+	var within_limit := GameConfig.endless_mode or current_round < max_rounds
+	return within_limit and not run_won and not run_lost
 
 
 func advance_round() -> void:

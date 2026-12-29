@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="11_pause"]
 [ext_resource type="Script" path="res://scripts/ui/active_modifiers_bar.gd" id="12_modifiers"]
 [ext_resource type="Script" path="res://scripts/ui/card_tooltip.gd" id="13_tooltip"]
+[ext_resource type="Shader" path="res://shaders/table_rim.gdshader" id="14_rim"]
 
 [sub_resource type="Environment" id="Environment_1"]
 
@@ -27,6 +28,9 @@ height = 0.4
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_felt"]
 albedo_color = Color(0.06, 0.25, 0.12, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rim"]
+shader = ExtResource("14_rim")
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_felt"]
 material = SubResource("StandardMaterial3D_felt")
@@ -64,6 +68,7 @@ environment = SubResource("Environment_1")
 
 [node name="TableBase" type="MeshInstance3D" parent="." unique_id=161154286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+material_override = SubResource("ShaderMaterial_rim")
 mesh = SubResource("CylinderMesh_table")
 
 [node name="Felt" type="MeshInstance3D" parent="." unique_id=1451854146]

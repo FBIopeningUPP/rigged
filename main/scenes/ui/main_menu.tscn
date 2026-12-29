@@ -31,6 +31,16 @@ layout_mode = 2
 text = "RIGGED"
 horizontal_alignment = 1
 
+[node name="StakeOption" type="OptionButton" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="DeckOption" type="OptionButton" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="EndlessCheck" type="CheckButton" parent="VBoxContainer"]
+layout_mode = 2
+text = "Endless Mode"
+
 [node name="PlayButton" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 text = "Play"

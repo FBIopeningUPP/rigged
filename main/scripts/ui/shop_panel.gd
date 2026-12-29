@@ -28,6 +28,7 @@ func setup(manager: RunManager) -> void:
 
 func open_shop() -> void:
 	transitioning = false
+	next_round_button.disabled = false
 	visible = true
 	refresh_shop()
 

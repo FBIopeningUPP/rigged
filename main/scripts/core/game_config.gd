@@ -9,6 +9,7 @@ enum Stake {
 
 var selected_stake: Stake = Stake.STANDARD
 var endless_mode: bool = false
+var selected_deck: DeckPreset.Preset = DeckPreset.Preset.STANDARD
 
 func get_stake_name(stake: Stake = selected_stake) -> String:
 	match stake:

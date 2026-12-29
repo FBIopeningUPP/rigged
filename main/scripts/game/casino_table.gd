@@ -139,11 +139,18 @@ func _ready() -> void:
 	await _deal_hand()
 
 func _play_boss_intro() -> void:
+	var rim := $TableBase.material_override as ShaderMaterial
 	if run_manager.active_boss == null:
 		dealer.react_boss_lean(false)
+		if rim != null:
+			rim.set_shader_parameter("pulse_speed", 2.0)
+			rim.set_shader_parameter("rim_color", Color(0.25, 0.92, 1.0))
 		return
 	var boss := run_manager.active_boss
 	dealer.react_boss_lean(true)
+	if rim != null:
+		rim.set_shader_parameter("pulse_speed", 5.5)
+		rim.set_shader_parameter("rim_color", Color(1.0, 0.15, 0.2))
 	juice.shake(0.2)
 	await boss_banner.play_intro(boss.title, boss.description)
 
@@ -314,6 +321,9 @@ func _on_play_pressed() -> void:
 		juice.burst_at(play_zone.global_position, Color(1.0, 0.85, 0.2), 28)
 		AudioManager.play_chip()
 		if not round_manager.deck.hand.has(card):
+			var destroyed_node: Card3D = card_nodes.get(card)
+			if destroyed_node != null:
+				CardFX.spawn_burn_ash(cards_container, destroyed_node.global_position)
 			round_manager.selected_cards.erase(card)
 			_sync_hand()
 			_update_hud()
@@ -387,6 +397,12 @@ func _on_play_pressed() -> void:
 
 	SaveManager.record_hand_score(result["hand_score"])
 	best_hand_score = maxi(best_hand_score, int(result["hand_score"]))
+	for data in played_cards:
+		if data.edition == CardData.Edition.GLASS and not round_manager.deck.discard_pile.has(data):
+			var shattered_node: Card3D = card_nodes.get(data)
+			if shattered_node != null:
+				CardFX.spawn_shatter(cards_container, shattered_node.global_position)
+
 	juice.celebrate_hand(play_zone.global_position, result["hand_score"])
 
 	chip_stack.update_score(round_manager.score)
