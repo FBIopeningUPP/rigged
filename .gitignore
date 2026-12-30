@@ -1,0 +1,27 @@
+# Godot editor/import cache
+.godot/
+*.translation
+
+# Exported builds and packages
+/build/
+build/
+*.pck
+*.x86_64
+*.exe
+*.wasm
+*.html
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor/IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs and temp files
+*.log
+*.tmp
