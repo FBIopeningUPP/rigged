@@ -43,7 +43,7 @@ static func apply_to_deck(preset: Preset, deck: DeckManager) -> void:
 					card.suit = CardData.Suit.DIAMONDS
 		Preset.NEON_DECK:
 			for i in range(mini(4, deck.draw_pile.size())):
-				deck.draw_pile[i].edition = CardData.Edition.GLASS
+				deck.draw_pile[i].edition = CardData.Edition.NEON_FOIL
 		Preset.GLASS_CANON:
 			for i in range(mini(6, deck.draw_pile.size())):
 				deck.draw_pile[i].edition = CardData.Edition.GLASS

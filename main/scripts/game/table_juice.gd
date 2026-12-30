@@ -4,7 +4,7 @@ extends Node3D
 @export var camera: Camera3D
 
 var _shake_strength: float = 0
-var _shake_decay: float = 0
+var _shake_decay: float = 8.0
 var _base_cam_offset: Vector3 = Vector3.ZERO
 var _burst_particles: CPUParticles3D
 

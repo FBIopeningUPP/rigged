@@ -1,19 +1,19 @@
-[gd_scene node_paths=PackedStringArray("camera", "table_felt_mesh", "key_light", "world_env") format=3 uid="uid://dmoxjokmc1s3f"]
+[gd_scene format=3 uid="uid://dmoxjokmc1s3f"]
 
 [ext_resource type="Script" uid="uid://dg0p64e026phu" path="res://scripts/game/casino_table.gd" id="1_casino_table"]
 [ext_resource type="PackedScene" uid="uid://chn8raeqleeag" path="res://scenes/game/chip_stack_3d.tscn" id="2_chip_stack"]
 [ext_resource type="PackedScene" uid="uid://grwhtgxkvwft" path="res://scenes/ui/shop_panel.tscn" id="3_shop_panel"]
 [ext_resource type="PackedScene" uid="uid://biyghcb6dmtrt" path="res://scenes/game/dealer_3d.tscn" id="4_dealer"]
 [ext_resource type="PackedScene" uid="uid://rj1j1e1hgygy" path="res://scenes/game/loaded_dice_3d.tscn" id="5_dice"]
-[ext_resource type="Script" path="res://scripts/game/table_juice.gd" id="6_juice"]
-[ext_resource type="Script" path="res://scripts/game/floor_theme_controller.gd" id="7_floor_theme"]
-[ext_resource type="Script" path="res://scripts/core/shot_clock.gd" id="8_shot_clock"]
+[ext_resource type="Script" uid="uid://cuxyn4p22qu50" path="res://scripts/game/table_juice.gd" id="6_juice"]
+[ext_resource type="Script" uid="uid://dvisnprxblvjw" path="res://scripts/game/floor_theme_controller.gd" id="7_floor_theme"]
+[ext_resource type="Script" uid="uid://boxr6571fdlpy" path="res://scripts/core/shot_clock.gd" id="8_shot_clock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/results_panel.tscn" id="9_results"]
-[ext_resource type="Script" path="res://scripts/ui/boss_banner.gd" id="10_boss_banner"]
+[ext_resource type="Script" uid="uid://bwi2flmnsc2np" path="res://scripts/ui/boss_banner.gd" id="10_boss_banner"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="11_pause"]
-[ext_resource type="Script" path="res://scripts/ui/active_modifiers_bar.gd" id="12_modifiers"]
-[ext_resource type="Script" path="res://scripts/ui/card_tooltip.gd" id="13_tooltip"]
-[ext_resource type="Shader" path="res://shaders/table_rim.gdshader" id="14_rim"]
+[ext_resource type="Script" uid="uid://tfo1jgypofho" path="res://scripts/ui/active_modifiers_bar.gd" id="12_modifiers"]
+[ext_resource type="Script" uid="uid://cdar613cocl83" path="res://scripts/ui/card_tooltip.gd" id="13_tooltip"]
+[ext_resource type="Shader" uid="uid://dhkab5ewrpeq4" path="res://shaders/table_rim.gdshader" id="14_rim"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -22,6 +22,15 @@ ambient_light_source = 2
 ambient_light_color = Color(0.25, 0.28, 0.32, 1)
 ambient_light_energy = 0.6
 tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rim"]
+render_priority = 0
+shader = ExtResource("14_rim")
+shader_parameter/rim_color = Color(0.24, 0.13, 0.06, 1)
+shader_parameter/accent_color = Color(0.14, 0.07, 0.03, 1)
+shader_parameter/brass_color = Color(0.62, 0.45, 0.2, 1)
+shader_parameter/grain_scale = 18.0
+shader_parameter/sheen = 0.08
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_table"]
 albedo_color = Color(0.08, 0.08, 0.1, 1)
@@ -35,9 +44,6 @@ height = 0.4
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_felt"]
 albedo_color = Color(0.06, 0.25, 0.12, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rim"]
-shader = ExtResource("14_rim")
-
 [sub_resource type="CylinderMesh" id="CylinderMesh_felt"]
 material = SubResource("StandardMaterial3D_felt")
 top_radius = 6.85
@@ -47,21 +53,20 @@ height = 0.03
 [node name="CasinoTable" type="Node3D" unique_id=1464198460]
 script = ExtResource("1_casino_table")
 
-[node name="TableJuice" type="Node3D" parent="."]
-camera = NodePath("../Camera3D")
+[node name="TableJuice" type="Node3D" parent="." unique_id=662828656]
 script = ExtResource("6_juice")
 
-[node name="FloorThemeController" type="Node" parent="."]
+[node name="FloorThemeController" type="Node" parent="." unique_id=1625902516]
 script = ExtResource("7_floor_theme")
 table_felt_mesh = NodePath("../Felt")
 key_light = NodePath("../DirectionalLight3D")
 world_env = NodePath("../WorldEnvironment")
 
-[node name="ShotClock" type="Node" parent="."]
+[node name="ShotClock" type="Node" parent="." unique_id=1057724667]
 script = ExtResource("8_shot_clock")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1261737877]
-transform = Transform3D(1, 0, 0, 0, 0.7880107, 0.6156615, 0, -0.6156615, 0.7880107, 0, 9, 10)
+transform = Transform3D(1, 0, 0, 0, 0.7880107, 0.6156615, 0, -0.6156615, 0.7880107, 0, 7.2, 8.0)
 current = true
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=445077210]
@@ -126,6 +131,10 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "RIGGED"
 
+[node name="RoundLabel" type="Label" parent="HUD/Main/UI"]
+layout_mode = 2
+text = "Round 1 / 9"
+
 [node name="EndStateLabel" type="Label" parent="HUD/Main/UI" unique_id=433085356]
 layout_mode = 2
 
@@ -156,37 +165,49 @@ theme_override_constants/separation = 8
 [node name="SuspicionBar" type="ProgressBar" parent="HUD/Main/UI" unique_id=1875330542]
 layout_mode = 2
 
-[node name="StashButton" type="Button" parent="HUD/Main/UI" unique_id=262760345]
-layout_mode = 2
-text = "Stash to Sleeve"
-
 [node name="SleeveContainer" type="HBoxContainer" parent="HUD/Main/UI" unique_id=754434]
 layout_mode = 2
 
-[node name="Actions" type="HBoxContainer" parent="HUD/Main/UI" unique_id=146106807]
-layout_mode = 2
-theme_override_constants/separation = 10
+[node name="ActionBar" type="HBoxContainer" parent="HUD/Main"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 16
+alignment = 1
 
-[node name="PlayButton" type="Button" parent="HUD/Main/UI/Actions" unique_id=1962627941]
+[node name="PlayButton" type="Button" parent="HUD/Main/ActionBar" unique_id=1962627941]
+custom_minimum_size = Vector2(140, 46)
 layout_mode = 2
 text = "Play Hand"
 
-[node name="DiscardButton" type="Button" parent="HUD/Main/UI/Actions" unique_id=1393430443]
+[node name="DiscardButton" type="Button" parent="HUD/Main/ActionBar" unique_id=1393430443]
+custom_minimum_size = Vector2(140, 46)
 layout_mode = 2
 text = "Discard"
 
-[node name="RestartButton" type="Button" parent="HUD/Main/UI/Actions" unique_id=1968964000]
+[node name="StashButton" type="Button" parent="HUD/Main/ActionBar" unique_id=262760345]
+custom_minimum_size = Vector2(140, 46)
+layout_mode = 2
+text = "Stash to Sleeve"
+
+[node name="RestartButton" type="Button" parent="HUD/Main/ActionBar" unique_id=1968964000]
+custom_minimum_size = Vector2(140, 46)
 layout_mode = 2
 text = "Restart"
 
 [node name="ShopPanel" parent="HUD" unique_id=2071158036 instance=ExtResource("3_shop_panel")]
 visible = false
 
-[node name="ResultsPanel" parent="HUD" instance=ExtResource("9_results")]
+[node name="ResultsPanel" parent="HUD" unique_id=674555162 instance=ExtResource("9_results")]
 
-[node name="BossBanner" type="PanelContainer" parent="HUD"]
+[node name="BossBanner" type="PanelContainer" parent="HUD" unique_id=1414760121]
 visible = false
-layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -200,23 +221,22 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("10_boss_banner")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/BossBanner"]
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/BossBanner" unique_id=253611461]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="BossTitle" type="Label" parent="HUD/BossBanner/VBoxContainer"]
+[node name="BossTitle" type="Label" parent="HUD/BossBanner/VBoxContainer" unique_id=641550912]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="BossDesc" type="Label" parent="HUD/BossBanner/VBoxContainer"]
+[node name="BossDesc" type="Label" parent="HUD/BossBanner/VBoxContainer" unique_id=861965779]
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="PauseMenu" parent="HUD" instance=ExtResource("11_pause")]
+[node name="PauseMenu" parent="HUD" unique_id=1812403991 instance=ExtResource("11_pause")]
 
-[node name="ModifiersBar" type="HBoxContainer" parent="HUD"]
-layout_mode = 3
+[node name="ModifiersBar" type="HBoxContainer" parent="HUD" unique_id=1829921]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -228,16 +248,24 @@ mouse_filter = 2
 theme_override_constants/separation = 8
 script = ExtResource("12_modifiers")
 
-[node name="CardTooltip" type="PanelContainer" parent="HUD"]
+[node name="CardTooltip" type="PanelContainer" parent="HUD" unique_id=647839497]
 visible = false
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 280.0
-offset_bottom = 100.0
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -220.0
+offset_top = 24.0
+offset_right = 220.0
+offset_bottom = 64.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("13_tooltip")
 
-[node name="InfoLabel" type="Label" parent="HUD/CardTooltip"]
+[node name="InfoLabel" type="Label" parent="HUD/CardTooltip" unique_id=606015233]
 layout_mode = 2
-text = ""
 autowrap_mode = 3
+horizontal_alignment = 1

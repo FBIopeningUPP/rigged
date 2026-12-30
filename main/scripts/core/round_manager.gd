@@ -106,7 +106,15 @@ func _calculate_hand_result(cards: Array[CardData]) -> Dictionary:
 	}
 	curse_manager.on_hand_evaluated(result, context)
 	for card in scoring_cards:
-		context["card_chips"] = card.get_base_chips()
+		var card_chips: int = card.get_base_chips()
+		match card.edition:
+			CardData.Edition.NEON_FOIL:
+				card_chips += 25
+			CardData.Edition.GLASS:
+				context["mult"] = int(context["mult"]) * 2
+			CardData.Edition.BURNED:
+				context["mult"] = int(context["mult"]) + 4
+		context["card_chips"] = card_chips
 		curse_manager.on_card_scored(card, context)
 		context["chips"] = (
 			int(context["chips"])
@@ -148,17 +156,6 @@ func play_hand() -> Dictionary:
 	
 	_draw_to_hand_size()
 	_check_round_end()
-	
-	for card in result["scoring_cards"]:
-		var card_chips: int = card.get_base_chips()
-		match card.edition:
-			CardData.Edition.NEON_FOIL:
-				card_chips += 25
-			CardData.Edition.GLASS:
-				result["context"]["mult"] = int(result["context"]["mult"]) * 2
-			CardData.Edition.BURNED:
-				result["context"]["mult"] = int(result["context"]["mult"]) + 4
-		card += card_chips
 	
 	result["total_score"] = score
 	return result

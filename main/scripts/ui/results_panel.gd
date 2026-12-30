@@ -22,7 +22,7 @@ func _ready() -> void:
 
 func show_results(won: bool, round_reached: int, best_hand: int, curse_count: int, cash:int) -> void:
 	visible = true
-	title_label.text = "HOSUEBROKEN - YOU WIN!" if won else "BUSTED - HOSUE WINS"
+	title_label.text = "HOUSE BROKEN — YOU WIN!" if won else "BUSTED — HOUSE WINS"
 	stats_label.text = (
 		"Round Reached! %d\n" % round_reached
 		+ "Best hand Score: %d\n" % best_hand

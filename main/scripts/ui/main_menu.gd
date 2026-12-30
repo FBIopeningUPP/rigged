@@ -1,12 +1,12 @@
 extends Control
 
-@onready var play_button: Button = $VBoxContainer/PlayButton
-@onready var quit_button: Button = $VBoxContainer/QuitButton
-@onready var compendium_button: Button = $VBoxContainer/CompendiumButton
+@onready var play_button: Button = $CenterContainer/VBoxContainer/PlayButton
+@onready var quit_button: Button = $CenterContainer/VBoxContainer/QuitButton
+@onready var compendium_button: Button = $CenterContainer/VBoxContainer/CompendiumButton
 @onready var compendium_panel: CompendiumPanel = $CompendiumPanel
-@onready var stake_option: OptionButton = $VBoxContainer/StakeOption
-@onready var deck_option: OptionButton = $VBoxContainer/DeckOption
-@onready var endless_check: CheckButton = $VBoxContainer/EndlessCheck
+@onready var stake_option: OptionButton = $CenterContainer/VBoxContainer/StakeOption
+@onready var deck_option: OptionButton = $CenterContainer/VBoxContainer/DeckOption
+@onready var endless_check: CheckButton = $CenterContainer/VBoxContainer/EndlessCheck
 
 func _ready() -> void:
 	theme = CasinoTheme.build()

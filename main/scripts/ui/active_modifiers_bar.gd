@@ -16,14 +16,7 @@ func refresh(curses: Array[CurseData], vouchers: Array[VoucherData] = []) -> voi
 func _make_badge(title: String, desc: String, accent: Color) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.tooltip_text = desc
-	
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.09, 0.13, 0.9)
-	style.border_color = accent
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(6)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.theme_type_variation = "SmallPanel"
 	
 	var label := Label.new()
 	label.text = title

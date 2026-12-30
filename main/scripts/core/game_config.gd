@@ -35,9 +35,14 @@ func get_hand_penalty() -> int:
 	return 1 if selected_stake == Stake.BLOOD_MOON else 0
 
 func get_discard_penalty() -> int:
-	return 1 if selected_stake == Stake.NO_MERCY else 0
+	var penalty := 1 if selected_stake == Stake.NO_MERCY else 0
+	if selected_deck == DeckPreset.Preset.HIGH_ROLLER:
+		penalty += 1
+	return penalty
 
 func get_starting_cash() -> int:
+	if selected_deck == DeckPreset.Preset.HIGH_ROLLER:
+		return 12
 	return 2 if selected_stake == Stake.BLOOD_MOON else 4
 
 func is_run_won(round_number: int, max_rounds: int) -> bool:

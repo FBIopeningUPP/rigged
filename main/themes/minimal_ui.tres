@@ -1,6 +1,6 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://dv5765jx664f4"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/EB_Garamond/EBGaramond-Regular.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://c5rgi1f0lfvq6" path="res://assets/fonts/EB_Garamond/EBGaramond-Regular.ttf" id="1_font"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_btn"]
 content_margin_left = 2.0

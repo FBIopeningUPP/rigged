@@ -48,6 +48,7 @@ const DEAL_DELAY := 0.06
 @onready var cards_container: Node3D = $Cards
 @onready var chip_stack: ChipStack3D = $ChipStack3D
 
+@onready var round_label: Label = $HUD/Main/UI/RoundLabel
 @onready var score_label: Label = $HUD/Main/UI/ScoreLabel
 @onready var target_label: Label = $HUD/Main/UI/TargetLabel
 @onready var hands_label: Label = $HUD/Main/UI/HandsLabel
@@ -55,15 +56,15 @@ const DEAL_DELAY := 0.06
 @onready var preview_label: Label = $HUD/Main/UI/PreviewLabel
 @onready var curses_bar: HBoxContainer = $HUD/Main/UI/CursesBar
 
-@onready var play_button: Button = $HUD/Main/UI/Actions/PlayButton
-@onready var discard_button: Button = $HUD/Main/UI/Actions/DiscardButton
-@onready var restart_button: Button = $HUD/Main/UI/Actions/RestartButton
+@onready var play_button: Button = $HUD/Main/ActionBar/PlayButton
+@onready var discard_button: Button = $HUD/Main/ActionBar/DiscardButton
+@onready var restart_button: Button = $HUD/Main/ActionBar/RestartButton
 
 @onready var boss_banner: BossBanner = $HUD/BossBanner
 @onready var end_state_label: Label = $HUD/Main/UI/EndStateLabel
 
 @onready var suspicion_bar: ProgressBar = $HUD/Main/UI/SuspicionBar
-@onready var stash_button: Button = $HUD/Main/UI/StashButton
+@onready var stash_button: Button = $HUD/Main/ActionBar/StashButton
 @onready var sleeve_container: HBoxContainer = $HUD/Main/UI/SleeveContainer
 @onready var dealer: Dealer3D = $Dealer3D
 @onready var loaded_dice: LoadedDice3D = $LoadedDice3D
@@ -108,7 +109,7 @@ func _ready() -> void:
 	_check_boss_debt()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
-	modifiers_bar.refresh(run_manager.owned_curses)
+	modifiers_bar.refresh(run_manager.owned_curses, run_manager.owned_vouchers)
 	SaveManager.record_round_reached(run_manager.current_round)
 	loaded_dice.rolled.connect(_on_dice_rolled)
 	shot_clock.expired.connect(_on_shot_clock_expired)
@@ -448,6 +449,8 @@ func _on_play_pressed() -> void:
 		if run_manager.run_won:
 			SaveManager.record_run_end(true)
 			results_panel.show_results(true, run_manager.current_round, best_hand_score, run_manager.owned_curses.size(), run_manager.currency)
+		else:
+			shop_panel.open_shop()
 	elif round_manager.round_state == "lost":
 		run_manager.mark_run_lost()
 		SaveManager.record_run_end(false)
@@ -514,7 +517,7 @@ func _on_restart_pressed() -> void:
 	round_manager.restart_round()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
-	modifiers_bar.refresh(run_manager.owned_curses)
+	modifiers_bar.refresh(run_manager.owned_curses, run_manager.owned_vouchers)
 	SaveManager.record_round_reached(run_manager.current_round)
 
 	chip_stack.update_score(0)
@@ -546,7 +549,7 @@ func _on_shop_next_round() -> void:
 	_check_boss_debt()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
-	modifiers_bar.refresh(run_manager.owned_curses)
+	modifiers_bar.refresh(run_manager.owned_curses, run_manager.owned_vouchers)
 	SaveManager.record_round_reached(run_manager.current_round)
 	chip_stack.update_score(0)
 	_update_hud()
@@ -581,7 +584,7 @@ func _on_play_again_requested() -> void:
 	_check_boss_debt()
 	loaded_dice.reset_round()
 	floor_theme.apply_for_round(run_manager.current_round)
-	modifiers_bar.refresh(run_manager.owned_curses)
+	modifiers_bar.refresh(run_manager.owned_curses, run_manager.owned_vouchers)
 	SaveManager.record_round_reached(run_manager.current_round)
 	chip_stack.update_score(0)
 	_update_hud()
@@ -653,6 +656,7 @@ func _return_camera() -> void:
 
 
 func _update_hud() -> void:
+	round_label.text = "Round %d / %d" % [run_manager.current_round, run_manager.max_rounds]
 	score_label.text = "Score: %d" % round_manager.score
 
 	target_label.text = "Target: %d" % round_manager.target_score

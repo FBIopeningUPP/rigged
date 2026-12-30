@@ -58,6 +58,45 @@ func refresh_shop() -> void:
 	next_round_button.text = "Next Round" if run_manager.can_continue() else "Finish Run"
 	loan_button.disabled = run_manager.debt == null or run_manager.debt.has_debt()
 	repay_button.disabled = run_manager.debt == null or not run_manager.debt.has_debt() or run_manager.currency < run_manager.debt.amount_owed
+	
+	var avail_vouchers: Array[VoucherData] = []
+	for v in VoucherData.create_pool():
+		var has_v := false
+		for owned in run_manager.owned_vouchers:
+			if owned.id == v.id:
+				has_v = true
+				break
+		if not has_v:
+			avail_vouchers.append(v)
+	if not avail_vouchers.is_empty():
+		avail_vouchers.shuffle()
+		var v := avail_vouchers[0]
+		var v_btn := Button.new()
+		v_btn.text = "Voucher: %s ($%d)" % [v.title, v.cost]
+		v_btn.tooltip_text = v.description
+		v_btn.disabled = run_manager.currency < v.cost
+		v_btn.pressed.connect(func() -> void:
+			if not transitioning and run_manager.buy_voucher(v):
+				AudioManager.play_chip()
+				refresh_shop()
+		)
+		offers_container.add_child(v_btn)
+	
+	var chip_pool := RiggedChipData.create_pool()
+	chip_pool.shuffle()
+	var chip := chip_pool[0]
+	var c_btn := Button.new()
+	c_btn.text = "Chip: %s ($%d)" % [chip.title, chip.cost]
+	c_btn.tooltip_text = chip.description
+	c_btn.disabled = run_manager.currency < chip.cost or run_manager.active_chip != null
+	c_btn.pressed.connect(func() -> void:
+		if not transitioning and run_manager.currency >= chip.cost:
+			run_manager.currency -= chip.cost
+			run_manager.active_chip = chip
+			AudioManager.play_chip()
+			refresh_shop()
+	)
+	offers_container.add_child(c_btn)
 
 func _create_offer_card(curse: CurseData) -> void:
 	var card := PanelContainer.new()

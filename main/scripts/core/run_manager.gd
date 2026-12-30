@@ -6,8 +6,8 @@ const STARTING_CURRENCY := 4
 const MAX_ROUNDS := 9
 
 const ROUND_TARGETS: Array[int] = [
-	300, 450, 700, 1000, 1400,
-	1900, 2500, 3200, 4000
+	200, 340, 520, 760, 1050,
+	1400, 1850, 2400, 3100
 ]
 
 var current_round: int = 1
@@ -102,3 +102,16 @@ func advance_round() -> void:
 	current_round += 1
 	round_reward_paid = false
 	active_boss = null
+
+
+func buy_voucher(voucher: VoucherData) -> bool:
+	if voucher == null or run_won or run_lost:
+		return false
+	if currency < voucher.cost:
+		return false
+	for owned in owned_vouchers:
+		if owned.id == voucher.id:
+			return false
+	currency -= voucher.cost
+	owned_vouchers.append(voucher)
+	return true

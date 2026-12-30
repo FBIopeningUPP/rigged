@@ -19,6 +19,7 @@ const RANK_NAMES := {
 
 func _ready() -> void:
 	visible = false
+	theme_type_variation = "SmallPanel"
 	
 func show_card(card: CardData) -> void:
 	if card == null:

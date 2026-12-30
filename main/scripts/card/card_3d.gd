@@ -111,9 +111,9 @@ func _on_mouse_exited() -> void:
 func _update_home_position() -> void:
 	var height: float = 0.0
 	if is_hovered:
-		height += 0.08
+		height += 0.14
 	if is_selected:
-		height += 0.2
+		height += 0.32
 	var target := home_position + Vector3.UP * height
 	animate_to(target, home_rotation, 0.12)
 	
