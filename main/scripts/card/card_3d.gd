@@ -23,6 +23,11 @@ var flip_tween: Tween
 var pulse_tween: Tween
 
 func _ready() -> void:
+	var suit_font: Font = load("res://assets/fonts/DejaVuSans-Bold.ttf")
+	if suit_font != null:
+		face_text.font = suit_font
+		corner_top_left.font = suit_font
+		corner_bottom_right.font = suit_font
 	hitbox.input_event.connect(_on_input_event)
 	hitbox.mouse_entered.connect(_on_mouse_entered)
 	hitbox.mouse_exited.connect(_on_mouse_exited)
